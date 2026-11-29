@@ -1,0 +1,11 @@
+{
+  "ai_root": "D:/.AI",
+  "data_lake_dir": "D:/data_lake",
+  "mydata_dir": "D:/.AI/mydata_bot",
+  "mystock_dir": "D:/.AI/mystock_os",
+  "legacy_library_dir": "C:/ทุกบริษัท",
+  "thstock_dir": "G:/My Drive/00_AI_Project/Thstock",
+  "tisco_inbox_dir": "D:/data_lake/etc/tisco_broker",
+  "tisco_archive_dir": "G:/My Drive/data_lake/etc/tisco_broker",
+  "backup_dir": "G:/My Drive/data_lake"
+}

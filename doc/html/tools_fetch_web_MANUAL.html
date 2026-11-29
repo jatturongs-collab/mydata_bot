@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools → Fetch_Web</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>คู่มือ: Tools → Fetch_Web (fetch_web.py) — เก็บรายงานจากหน้าเว็บรวมบทความ</h1>
+<p>แดชบอร์ด: หน้า <b>Fetch → แท็บ Tools → Fetch_Web</b> · โค้ด <code>scripts\fetch_web.py</code></p>
+<h2>ทำอะไร</h2>
+<p>เปิดหน้าเว็บที่รวมรายงาน (เช่นหน้า &quot;insights&quot; / research) ตามลิงก์ไปทีละรายงาน แล้วบันทึกแต่ละรายงานเป็นสามแบบ<br>ในโฟลเดอร์ที่เลือก: <code>.html</code> (หน้าเว็บ), <code>.pdf</code> (พิมพ์จากเบราว์เซอร์), <code>.md</code> (ข้อความ + ตาราง)</p>
+<h2>เอาข้อมูลจากไหน</h2>
+<ul><li>URL หน้ารวมรายงานที่เจ้าของใส่ เช่น <code>https://abcdfundth.com/insights</code> (URL ที่ใช้แล้วเก็บใน <code>data\fetch_web\sites.json</code> กด <b>Use</b> เพื่อใช้ซ้ำ)</li><li>ลิงก์ที่นับเป็นรายงาน: เว็บเดียวกัน ไม่ใช่ไฟล์ภาพ / css และ (ถ้าไม่กำหนด Only links containing) path ลึกอย่างน้อย 3 ชั้น เช่น <code>/reports/2026/11/&lt;ชื่อ&gt;/</code> หน้าเมนูอย่าง <code>/about.html</code> จะไม่ถูกเลือก</li></ul>
+<h2>ไฟล์ที่ได้</h2>
+<ul><li>ในโฟลเดอร์ปลายทาง (ต้องอยู่ใน <code>D:\data_lake\</code> เช่น <code>D:\data_lake\HK\China_school</code>): <code>YYYY-MM-DD_WEB_&lt;ชื่อ&gt;.html</code>, <code>.pdf</code>, <code>.md</code> (วันที่จาก article:published_time, <code>&lt;time&gt;</code> หรือ <code>/YYYY/MM/</code> ใน URL)</li><li><code>&lt;ปลายทาง&gt;\_fetch_web_index.csv</code>: หนึ่งแถวต่อรายงาน (วันที่ ชื่อ URL ไฟล์ sha256 สถานะ)</li><li><code>data\fetch_web\index.jsonl</code>: ดัชนีรวมทุกโฟลเดอร์</li></ul>
+<h2>ทำเสร็จแล้วดูได้อย่างไร</h2>
+<ul><li>แท็บแสดงความคืบหน้าและ log · เปิด <code>_fetch_web_index.csv</code> ในโฟลเดอร์ปลายทาง</li><li>เปิดไฟล์ <code>.md</code> อ่านเร็ว หรือ <code>.pdf</code> ดูแบบหน้ากระดาษ</li></ul>
+<h2>วิธีรัน</h2>
+<p><b>บนแดชบอร์ด</b>: ใส่ <b>IR page URL</b> → <b>Save to folder</b> (กด <b>Browse…</b> เลือกโฟลเดอร์ได้) → (ถ้าต้องการ) Only links containing<br>เช่น <code>/reports/</code>, Show browser → <b>Find links</b> (ดูรายการลิงก์ ไม่ดาวน์โหลด) → <b>Start download</b></p>
+<p><b>บนบรรทัดคำสั่ง</b></p>
+<pre><code>python -X utf8 scripts\fetch_web.py --url https://abcdfundth.com/insights --dest D:\data_lake\HK\China_school
+python -X utf8 scripts\fetch_web.py --url ... --dest ... --list-only        # ดูลิงก์อย่างเดียว
+python -X utf8 scripts\fetch_web.py --url ... --dest ... --match /reports/  # เฉพาะลิงก์ที่มี /reports/</code></pre>
+<h2>วิธีป้องกันการโหลดซ้ำ (how to prevent duplication load)</h2>
+<ul><li>URL ที่อยู่ในดัชนีของโฟลเดอร์นั้นแล้ว (และไฟล์ยังอยู่) → ข้าม</li><li>หน้าที่ข้อความตรงกับที่บันทึกไว้แล้วทุกไบต์ (sha256 ของข้อความ) → ข้าม แม้ URL ต่าง</li><li>ไม่เขียนทับไฟล์เดิม ชื่อชนได้ <code>_v2</code> · ปลายทางต้องอยู่ในคลังเท่านั้น</li><li>ดึงสุภาพ: User-Agent จริง เว้นระยะระหว่างหน้า ทีละหน้า</li></ul>
+<h2>ข้อควรรู้</h2>
+<ul><li>ใช้กับเว็บรวมบทความที่ไม่ใช่หุ้นรายตัว (เช่น กองทุน / ธีมอุตสาหกรรม) เอกสาร IR ของบริษัทใช้ Fetch_IR_web</li><li>ไฟล์ที่ได้เป็นความเห็นของผู้เขียน ไม่ถูกแพ็กเข้า NotebookLM อัตโนมัติ</li></ul></article></main></body></html>

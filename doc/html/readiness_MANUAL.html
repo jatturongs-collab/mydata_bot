@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readiness</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>Readiness, NotebookLM update, New stock — Manual</h1>
+<p>Three tools that answer &quot;is this stock&#x27;s data ready to use?&quot;, and fix what isn&#x27;t.<br>Run Python with UTF-8: <code>python -X utf8 scripts\&lt;script&gt;.py ...</code></p>
+<h2>1. readiness.py — the checks (no network)</h2>
+<pre><code>python -X utf8 scripts\readiness.py VIH
+python -X utf8 scripts\readiness.py VIH,CPALL --json</code></pre>
+<table><thead><tr><th>Check</th><th>🟢 when</th><th>Fix</th></tr></thead><tbody><tr><td>lake</td><td><code>D:\data_lake\TH\&lt;T&gt;</code> exists</td><td>new_stock</td></tr><tr><td>filings</td><td>newest FS <b>and</b> MD&amp;A are the expected quarter: the latest quarter whose deadline has passed (quarter end + 45 days; Q4 / annual + 60 days). 🟡 one quarter behind, 🔴 older or none</td><td><code>fetch_set --period</code></td></tr><tr><td>oppday</td><td>newest Oppday transcript within one quarter of expected (⚪ none: not every company presents)</td><td>fetch_set</td></tr><tr><td>thaivi</td><td>last ThaiVI fetch ≤ 7 days (🟡 ≤ 30)</td><td>fetch_thaivi</td></tr><tr><td>broker</td><td>newest broker paper ≤ 90 days (⚪ none)</td><td>fetch_broker</td></tr><tr><td>index</td><td>every lake file is in <code>INDEX.csv</code>, nothing indexed is gone, and <code>MANIFEST.md</code> is newer than the newest file</td><td>rebuild_index</td></tr><tr><td>nlm_pack</td><td><code>_nlm_staged\manifest.json</code> covers every filing / transcript the packer would take</td><td>nlm_update</td></tr><tr><td>nlm_book</td><td>notebook listed in <code>notebooks-index.md</code> and every staged source verified in it; if the last sync stopped for your decision, the reason (from <code>_nlm_staged\nlm_blocked.json</code>)</td><td>nlm_update</td></tr></tbody></table>
+<p>Notes:</p>
+<ul><li>A <b>re-dated copy</b> of a document already staged (e.g. the One Report saved again under its real publish date) is not counted as new: it is the same report, and a delta source could not take the same name anyway.</li><li>Companies with a non-December fiscal year can show 🟡 on filings; read the detail text.</li><li>The index is refreshed by the fetch scripts themselves: fetch_set after publishing, fetch_thaivi for stocks that got new lake files, fetch_broker for the stocks it ran (or wrote papers for) — each only where the index is out of date (<code>rebuild_index.refresh</code>). <b>Rebuild index</b> on the card, or <code>python -X utf8 scripts\rebuild_index.py &lt;T&gt;</code>, is there for anything else.</li></ul>
+<h2>2. nlm_update.py — NotebookLM in one step</h2>
+<pre><code>python -X utf8 scripts\nlm_update.py VIH            # dry run: what would be staged / uploaded
+python -X utf8 scripts\nlm_update.py VIH --apply    # stage + upload + verify</code></pre>
+<ul><li>No staged pack yet → <code>nlm_packer --apply</code> (first pack). New lake files → <code>nlm_packer --delta --apply</code> (each new period becomes an extra source; existing sources are never changed).</li><li>Then <code>nlm_sync --apply</code> for sources not yet verified in the notebook. <code>--allow-nonempty</code> is passed only for a notebook listed in <code>notebooks-index.md</code> (one made by nlm_sync); any other notebook with sources is refused — your decision. Nothing is ever deleted; nlm_sync stops at NotebookLM&#x27;s 50-source limit.</li><li>When it stops for you, it prints <code>REFUSED</code> with what happened and your choices, and readiness shows the same reason (not &quot;no notebook yet&quot;). Typical case: a notebook named exactly <code>&lt;T&gt;</code> that the bot did not make, too full to add to.<ul><li>A) rename that notebook in NotebookLM (e.g. <code>VIH old</code>), then <code>nlm_update.py &lt;T&gt; --apply</code> makes a new clean one.</li><li>B) delete enough sources there yourself, then <code>nlm_sync.py &lt;T&gt; --apply --allow-nonempty</code>.</li><li><code>python -X utf8 scripts\nlm_sync.py &lt;T&gt;</code> (dry run) shows these choices again at any time. After you act, <b>Update NotebookLM</b> on the card (or <code>nlm_update.py &lt;T&gt; --apply</code>) re-checks and clears the 🟡.</li></ul></li><li>Needs <code>nlm</code> on PATH and <code>nlm login</code> done by you.</li></ul>
+<h2>3. new_stock.py — a stock the lake does not have yet</h2>
+<pre><code>python -X utf8 scripts\new_stock.py BH --list watchlist --nlm ask
+python -X utf8 scripts\new_stock.py --stop        # stop after the current step</code></pre>
+<p>Steps: fetch_set (full history) → fetch_thaivi → fetch_broker (backfill, consensus, pack, export) → rebuild_index →<br>NotebookLM (<code>auto</code> = nlm_update --apply, <code>ask</code> = dry run only, <code>off</code> = skipped) → readiness.<br>A failed step does not stop the next ones; a step whose script is already running reports BUSY.<br><code>--list</code> appends the ticker to <code>config\watchlist.txt</code> / <code>holdlist.txt</code> (a <code>.bak</code> copy is kept). Blacklisted tickers are<br>refused. One run at a time (<code>data\new_stock\run.lock</code>). Log: <code>logs\new_stock_runs\</code>.</p>
+<h2>4. On the dashboard</h2>
+<ul><li><b>Fetch → fetch_set</b>: *After fetch: NotebookLM* Off / Ask / Auto (<code>--nlm</code>). Default Ask.</li><li><b>Fetch → new stock</b>: ticker, *Add to list*, *NotebookLM*, Start / Stop after current step, a step checklist and the log.</li><li><b>Readiness card</b>: under the fetch_set, ThaiVI and new-stock panels when a run has finished (and under fetch_broker for the stocks you picked). Lights per check, plus <b>Rebuild index</b>, <b>NotebookLM: preview</b> (dry run) and <b>Update NotebookLM</b> (background, log in <code>logs\nlm_runs\</code>). More than 8 stocks → one summary line each.</li><li><b>Status page</b>: columns *raw*, *index*, *NotebookLM* per stock.</li><li><b>Readiness page</b>: one stock with every check and the fix buttons, or a whole list as a table of lights.</li></ul></article></main></body></html>

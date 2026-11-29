@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fetch_broker</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>คู่มือ: fetch_broker.py — บทวิเคราะห์โบรกเกอร์และเอกสารอุตสาหกรรม</h1>
+<p>แดชบอร์ด: หน้า <b>Fetch → แท็บ fetch_broker → แท็บย่อย fetch_broker</b> · โค้ด <code>scripts\fetch_broker.py</code><br>(+ <code>broker_email.py</code>, <code>broker_portals.py</code>, <code>broker_card.py</code>, <code>broker_db.py</code>, <code>broker_export.py</code>)<br>Tisco มีคู่มือแยก: <code>Tisco_broker_fetch.md</code></p>
+<h2>ทำอะไร</h2>
+<p>เก็บบทวิเคราะห์ของโบรกเกอร์ (PDF) เข้าโฟลเดอร์ <code>references\</code> ของหุ้น ทำข้อความ <code>.txt</code> และการ์ดอ่านเร็ว <code>.card.md</code><br>บันทึกเรตติ้ง / ราคาเป้าลงฐานข้อมูล และทำไฟล์สรุป <code>broker_research.md</code> ต่อหุ้น แบ่งเป็นขั้น (step) เลือกได้</p>
+<table><thead><tr><th>step</th><th>ทำอะไร</th></tr></thead><tbody><tr><td><code>backfill</code></td><td>PDF ที่เคยโหลดไว้ใน Thstock (<code>&lt;thstock&gt;\&lt;T&gt;\paper\*.pdf</code>) → คลัง ครั้งเดียวต่อไฟล์</td></tr><tr><td><code>email</code></td><td>อีเมลบทวิเคราะห์: Gmail (บัวหลวง, หยวนต้า) + Outlook (กสิกร)</td></tr><tr><td><code>consensus</code></td><td>Settrade IAA (เรตติ้ง / ราคาเป้าย้อนหลัง → ฐานข้อมูล) + บทวิเคราะห์ที่ลิงก์ไว้ + พอร์ทัล FSSIA / ASPS / PI / Yuanta / Settrade CMS ย้อนหลัง N วัน (30)</td></tr><tr><td><code>sector</code></td><td>บทวิเคราะห์อุตสาหกรรมของ Settrade → <code>D:\data_lake\etc\sectors\&lt;SubSector&gt;\</code></td></tr><tr><td><code>tisco</code></td><td>Tisco e-Research (ดู <code>Tisco_broker_fetch.md</code>)</td></tr><tr><td><code>pack</code></td><td>สร้างการ์ดใหม่ให้ฉบับที่การ์ดยังเป็นรูปแบบเก่า</td></tr><tr><td><code>export</code></td><td><code>references\broker_research.md</code> ต่อหุ้น (ไม่มีราคาเป้า / เรตติ้ง) + <code>data\broker_digest.md</code> (สำหรับเจ้าของ)</td></tr></tbody></table>
+<h2>เอาข้อมูลจากไหน</h2>
+<ul><li>กล่องอีเมลของเจ้าของ (Gmail, Outlook) — ต้องตั้งค่าใน <code>.env</code> เอง</li><li>Settrade (IAA consensus, CMS, business analysis) และพอร์ทัลวิจัยของโบรกเกอร์ที่เปิดสาธารณะ</li><li>PDF เก่าใน Thstock (<code>G:\My Drive\00_AI_Project\Thstock\&lt;T&gt;\paper\</code>)</li><li>รายชื่อหุ้น: คิว (holdlist ก่อน แล้ว watchlist, ตัด blacklist) หรือเลือกเอง</li></ul>
+<h2>ไฟล์ที่ได้</h2>
+<p><b>คลังข้อมูล</b> <code>D:\data_lake\TH\&lt;T&gt;\references\</code> (TYPE <code>BROKER</code>)</p>
+<table><thead><tr><th>ไฟล์</th><th>เนื้อหา</th></tr></thead><tbody><tr><td><code>&lt;วันที่&gt;_BROKER_&lt;โบรก&gt;_&lt;ชื่อ&gt;.pdf</code></td><td>ต้นฉบับ สำเนาจริง ตรวจ sha256</td></tr><tr><td><code>&lt;วันที่&gt;_BROKER_&lt;โบรก&gt;_&lt;ชื่อ&gt;.txt</code></td><td>ข้อความ มี <code>&lt;!-- page N --&gt;</code></td></tr><tr><td><code>&lt;วันที่&gt;_BROKER_&lt;โบรก&gt;_&lt;ชื่อ&gt;.card.md</code></td><td>การ์ด: หัวข้อ เรตติ้ง ราคาเป้า (ถ้ามีในหน้าแรก), What&#x27;s new / Our view, เนื้อหาหน้าแรก</td></tr><tr><td><code>broker_research.md</code></td><td>สรุปทุกฉบับของหุ้น <b>ตัดราคาเป้าและเรตติ้งออก</b> (กันความเอนเอียง)</td></tr></tbody></table>
+<p><b>อื่น ๆ</b> <code>data\broker_research.db</code> (ทุกฉบับ, เรตติ้ง, ราคาเป้า, ข้อความทุกหน้า) · <code>data\broker_digest.md</code> ·<br>เอกสารอุตสาหกรรมใน <code>D:\data_lake\etc\sectors\&lt;SubSector&gt;\</code></p>
+<h2>ทำเสร็จแล้วดูได้อย่างไร</h2>
+<ul><li>หน้า <b>Broker papers</b> ในแดชบอร์ด: รายการฉบับ ค้นตามหุ้น / อุตสาหกรรม เปิดการ์ดได้</li><li>การ์ด Readiness ไฟ <code>broker</code>: จำนวนฉบับและฉบับใหม่สุด (🟢 ถ้าใหม่สุดไม่เกิน 90 วัน)</li><li>เปิด <code>references\broker_research.md</code> ของหุ้น</li><li>ใบสรุปรอบ: <code>logs\receipts.jsonl</code> · บันทึก: <code>logs\activity_audit.jsonl</code></li></ul>
+<h2>วิธีรัน</h2>
+<p><b>บนแดชบอร์ด</b>: เลือก <b>Steps</b> (email, consensus, sector, pack, export) → <b>Stocks</b> Queue หรือ Choose →<br>Papers from the last N days · Skip Gmail · Dry run → <b>Run fetch_broker</b></p>
+<p><b>บนบรรทัดคำสั่ง</b></p>
+<pre><code>python -X utf8 scripts\fetch_broker.py --step consensus pack export          # ประจำวัน: ฉบับใหม่ของคิว
+python -X utf8 scripts\fetch_broker.py --step backfill --ticker BH --dry-run  # ดูว่าจะคัดลอกอะไร
+python -X utf8 scripts\fetch_broker.py --step email --no-delete               # อีเมล ไม่ลบอีเมล
+python -X utf8 scripts\fetch_broker.py --step sector --dry-run
+python -X utf8 scripts\fetch_broker.py --step pack export --ticker BH</code></pre>
+<table><thead><tr><th>ตัวเลือก</th><th>ผล</th></tr></thead><tbody><tr><td><code>--ticker A B</code></td><td>เฉพาะหุ้นเหล่านี้ (ไม่ใส่ = คิว)</td></tr><tr><td><code>--since-days N</code></td><td>consensus: ฉบับใน N วันล่าสุด (30, 0 = ทั้งหมด)</td></tr><tr><td><code>--no-portals</code></td><td>consensus: เฉพาะ Settrade IAA</td></tr><tr><td><code>--no-delete</code></td><td>email: ไม่ย้ายอีเมลไปถังขยะ</td></tr><tr><td><code>--no-gmail</code> / <code>--no-outlook</code></td><td>ข้ามกล่องอีเมลนั้น</td></tr><tr><td><code>--dry-run</code></td><td>ดูอย่างเดียว ไม่เขียน</td></tr></tbody></table>
+<h2>วิธีป้องกันการโหลดซ้ำ (how to prevent duplication load)</h2>
+<ul><li><b>ไฟล์เดียวกัน</b>: ไบต์ตรงกัน (sha256) หรือข้อความเหมือนกันแต่ชื่อไฟล์ต่าง → ข้าม ตรวจทั้ง <code>data\registry.db</code> และ <code>data\broker_research.db</code></li><li><b>ลิงก์เดียวกัน</b>: แต่ละ URL ของพอร์ทัลถูกดึงครั้งเดียว (บันทึกใน registry)</li><li><b>backfill</b>: ไฟล์ Thstock แต่ละไฟล์เข้าคลังครั้งเดียว</li><li><b>อีเมล</b>: อีเมลถูกย้ายไปถังขยะ <b>ก็ต่อเมื่อ</b> บทวิเคราะห์ทุกฉบับในอีเมลนั้นของหุ้นที่รู้จักเข้าคลังเรียบร้อยแล้ว (<code>--no-delete</code> = ไม่ลบเลย)</li><li>คลังเป็นแบบสร้างใหม่อย่างเดียว ไม่เขียนทับ PDF / <code>.txt</code> (การ์ดและ <code>broker_research.md</code> สร้างใหม่ได้ เพราะเป็นไฟล์สรุป)</li></ul>
+<h2>ข้อควรรู้</h2>
+<ul><li>บทวิเคราะห์โบรกเกอร์เป็น <b>ความเห็น</b> ใช้ประกอบและตรวจทาน ไม่ใช้เป็นตัวเลขในรายงาน</li><li>PDF ที่เป็นภาพสแกน: ถ้ามี Tesseract จะ OCR ทันที ถ้าไม่มี สถานะเป็น <code>scan</code> แล้วใช้ Tools → OCR ภายหลัง</li><li>การรับ PDF/JPG ที่ได้มาเอง (ไม่ใช่ผ่านขั้นเหล่านี้) ยังเป็นเรื่องค้างที่ต้องคุยกัน</li></ul></article></main></body></html>

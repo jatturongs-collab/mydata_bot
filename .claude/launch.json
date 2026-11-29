@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mydata-dashboard",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-X", "utf8", "-m", "streamlit", "run", "dashboard/streamlit_app.py", "--server.port", "8531", "--server.headless", "true"],
+      "port": 8531
+    }
+  ]
+}

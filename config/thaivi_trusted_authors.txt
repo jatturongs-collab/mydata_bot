@@ -1,0 +1,16 @@
+# ThaiVI authors the owner trusts (one name per line, exact ThaiVI user name; case does not matter).
+# forum_posts.py (via run.py thaivi) always puts their posts in <BE>Q<q>.top.md marked ⭐,
+# and writes md/third_source/thaivi/trusted/<name>.md. A stock can add more names in Thstock/<T>/0_readme/trusted_authors.txt
+pop5888
+A445838
+Thai VI ComVisit
+ampare
+ohm150
+max888
+amornkowa
+tunyatee
+Kaiser
+picatos
+ลูกอิสาน
+SCGLOBAL
+สิปาดัน

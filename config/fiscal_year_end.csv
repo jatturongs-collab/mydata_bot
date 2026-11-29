@@ -1,0 +1,5 @@
+ticker,fy_end_month
+# fiscal year end month per stock; a stock not listed ends in December (12). Owner 2026-11-26.
+TMW,3
+BTSGIF,3
+TFFIF,9

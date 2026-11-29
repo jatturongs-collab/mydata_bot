@@ -1,0 +1,34 @@
+{
+  "description": "Per-stock thesis-specific external data sources. Used by fetch_* scripts and downstream skills.",
+  "version": "1.0",
+  "stocks": {
+    "TMW": [
+      {
+        "source": "CIPA",
+        "script": "scripts/cipa.py",
+        "output_path": "D:/data_lake/TH/TMW/references/leading-indices/cipa/",
+        "frequency": "monthly",
+        "data_type": "market_demand",
+        "description": "Digital camera shipments by region and type (customer demand proxy)"
+      }
+    ],
+    "UTP": [
+      {
+        "source": "thai_customs",
+        "script": "scripts/fetch_thai_customs.py",
+        "output_path": "D:/data_lake/TH/UTP/references/leading-indices/thai_customs/",
+        "frequency": "monthly",
+        "data_type": "input_costs",
+        "description": "Thailand import data for raw materials (HS codes: 4707.10, 4804-4805 series). Source: UN Comtrade API (Thailand reporter 764). Tracks volume (tons) and CIF value (USD/THB) by country & HS code."
+      },
+      {
+        "source": "MPI",
+        "script": "scripts/fetch_mpi.py",
+        "output_path": "D:/data_lake/TH/UTP/references/leading-indices/mpi/",
+        "frequency": "monthly",
+        "data_type": "production_capacity",
+        "description": "Manufacturing Production Index (ISIC 1701-1702) from OIE i-Index portal. Tracks MPI index, production tons, domestic sales, capacity utilization."
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools → OCR</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>คู่มือ: Tools → OCR (ocr_lake.py) — ทำไฟล์ข้อความ .txt ให้ PDF และรูปภาพในคลัง</h1>
+<p>แดชบอร์ด: หน้า <b>Fetch → แท็บ Tools → OCR</b> · โค้ด <code>scripts\ocr_lake.py</code></p>
+<h2>ทำอะไร</h2>
+<p>หาไฟล์ PDF และรูปภาพในคลังที่ยังไม่มี <code>.txt</code> คู่ แล้วสร้างให้ เพื่อให้อ่าน ค้น และอ้างอิงได้ (agent และ NotebookLM อ่าน <code>.txt</code><br>ถ้าไม่มี มักถูกข้าม)</p>
+<table><thead><tr><th>ชนิด (kind)</th><th>ไฟล์</th><th>วิธีทำข้อความ</th></tr></thead><tbody><tr><td><code>pdf-text</code></td><td>PDF ที่มีชั้นข้อความ</td><td>คัดข้อความจาก PDF ตรง ๆ (ไม่ต้อง OCR)</td></tr><tr><td><code>pdf-scan</code></td><td>PDF ภาพสแกน (ข้อความรวมไม่ถึง 100 ตัวอักษร)</td><td>OCR ทุกหน้า 300 dpi สูงสุด 40 หน้า</td></tr><tr><td><code>image</code></td><td><code>.jpg .jpeg .png .webp .tif .tiff .bmp</code></td><td>OCR</td></tr></tbody></table>
+<p>OCR ใช้ Tesseract ภาษาไทย + อังกฤษ (<code>tha+eng</code>)</p>
+<h2>เอาข้อมูลจากไหน</h2>
+<p>ไฟล์ในคลังเอง: <code>D:\data_lake\TH\&lt;T&gt;\{filings,transcripts,references}\</code> (รวมโฟลเดอร์ย่อย เช่น <code>references\guru\pop\</code>)<br>และ <code>D:\data_lake\etc\sectors\</code> · ข้ามโฟลเดอร์ที่ขึ้นต้นด้วย <code>_</code> (เช่น <code>_nlm_staged</code>) · ไม่ใช้เน็ต</p>
+<h2>ไฟล์ที่ได้</h2>
+<ul><li><code>&lt;ชื่อเดิม&gt;.txt</code> ข้างไฟล์ต้นฉบับ <b>สร้างใหม่อย่างเดียว</b> มีเครื่องหมาย <code>&lt;!-- page N --&gt;</code> บรรทัดแรกบอกที่มาของข้อความ (ข้อความจาก OCR จะเตือนให้ตรวจตัวเลขกับต้นฉบับ)</li><li>บทวิเคราะห์โบรกเกอร์ที่ฐานข้อมูลบันทึกว่า <code>scan</code>: ได้ <code>.card.md</code>, แถวในฐานข้อมูลอัปเดต (status <code>ok</code>, <code>text_from = ocr</code>) และ <code>references\broker_research.md</code> สร้างใหม่</li><li><code>INDEX.csv</code> / <code>MANIFEST.md</code> ของหุ้นที่แตะ ถูกสร้างใหม่ · หนึ่งบรรทัดใน <code>logs\activity_audit.jsonl</code> ต่อรอบ Apply</li></ul>
+<h2>ทำเสร็จแล้วดูได้อย่างไร</h2>
+<ul><li>แท็บบอกว่าเจอ Tesseract หรือไม่ จำนวนไฟล์ที่วางแผน ทำแล้ว ล้ม และ log</li><li>ใน <code>MANIFEST.md</code> / <code>INDEX.csv</code> คอลัมน์ <code>txt</code>: <code>yes</code> = มีข้อความแล้ว, <code>scan</code> = ยังไม่มี (ต้อง OCR), <code>no</code></li></ul>
+<h2>วิธีรัน</h2>
+<p><b>บนแดชบอร์ด</b>: <b>Stocks</b> Single / Multiple / Whole lake → ชนิดไฟล์ → <b>Mode</b> Dry run → Start dry run → ดูรายการ → <b>Apply</b> → Start apply</p>
+<p><b>บนบรรทัดคำสั่ง</b></p>
+<pre><code>python -X utf8 scripts\ocr_lake.py                       # dry run ทั้งคลัง ไม่เขียนอะไร
+python -X utf8 scripts\ocr_lake.py RJH,VIH --apply       # สร้าง .txt ที่ขาดให้หุ้นเหล่านี้
+python -X utf8 scripts\ocr_lake.py --apply --kinds pdf-text</code></pre>
+<h2>วิธีป้องกันการโหลดซ้ำ (how to prevent duplication load)</h2>
+<ul><li>เลือกเฉพาะไฟล์ที่ <b>ยังไม่มี</b> <code>.txt</code> คู่ ไฟล์ที่มีแล้วไม่ถูกแตะ</li><li>เขียนแบบสร้างใหม่อย่างเดียว (<code>.txt</code> ที่มีอยู่ไม่ถูกเขียนทับ ต้นฉบับไม่ถูกแก้)</li><li>OCR ไม่เจอข้อความ → ไม่เขียนไฟล์ ขึ้น &quot;no text found&quot;</li></ul>
+<h2>ข้อควรรู้</h2>
+<ul><li>ตั้งแต่ 20 พ.ย. 2569 ไฟล์ PDF / รูปที่เข้ามาใหม่ผ่าน fetch_set และ Add material ได้ <code>.txt</code> ทันทีอยู่แล้ว เครื่องมือนี้ใช้เก็บตกไฟล์เก่า</li><li>OCR อ่านได้แค่ <b>ตัวอักษร</b> ในภาพ กราฟได้แค่ป้ายและตัวเลข ตารางอาจสลับคอลัมน์ ภาษาไทยผิดได้ ตรวจตัวเลขกับต้นฉบับก่อนใช้</li><li>ต้องติดตั้ง Tesseract สำหรับ Windows <b>พร้อมภาษาไทย</b> (<code>tha</code>) เอง ถ้าไม่มี รันได้แค่ <code>pdf-text</code></li></ul></article></main></body></html>

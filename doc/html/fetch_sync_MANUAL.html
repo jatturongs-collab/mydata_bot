@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fetch_sync</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>คู่มือ: fetch_sync.py — ตรวจว่าหุ้นมีข้อมูลอะไรแล้ว แล้วดึงเฉพาะที่ขาด</h1>
+<p>แดชบอร์ด: หน้า <b>Fetch → แท็บ fetch_set → แท็บย่อย fetch_sync</b> · โค้ด <code>scripts\fetch_sync.py</code><br>(ใช้แทน <b>Quick update</b> ที่เคยอยู่แถบซ้าย ตั้งแต่ 21 พ.ย. 2569)</p>
+<h2>ทำอะไร</h2>
+<p>ตรวจก่อนว่าคลังมีข้อมูลดิบของหุ้นอะไรบ้าง แสดงสถานะเป็นไฟ แล้วเสนอเฉพาะรายการที่ขาดหรือล้าหลังให้ติ๊กดึง</p>
+<p>Quick update เดิมใช้ <code>fetch_set --quick</code> ซึ่ง <b>ไม่ดึง MD&amp;A, FS2, FS3 และ One Report</b> MD&amp;A ของไตรมาสใหม่จึงขาดได้โดยไม่มีใครรู้<br>fetch_sync แก้เรื่องนี้ ถ้า FS, MD&amp;A หรือ One Report ขาด จะขึ้นไฟแดงเป็น error</p>
+<table><thead><tr><th>รายการ</th><th>ประเภท</th><th>🟢 เมื่อ</th></tr></thead><tbody><tr><td>FS</td><td><b>บังคับ</b></td><td>มี FS ของไตรมาสล่าสุดที่เลยกำหนดส่งแล้ว (สิ้นไตรมาส +45 วัน · ไตรมาส 4 / งบปี +60 วัน)</td></tr><tr><td>MD&amp;A</td><td><b>บังคับ</b></td><td>มี MD&amp;A ของไตรมาสเดียวกัน</td></tr><tr><td>One Report</td><td><b>บังคับ</b></td><td>มี One Report ของปีบัญชีล่าสุด เมื่อพ้น 90 วันหลังสิ้นปีแล้ว (ตั้งแต่ 1 เม.ย.)</td></tr><tr><td>Oppday</td><td>ไม่บังคับ</td><td>ห่างจากไตรมาสที่ควรมีไม่เกินหนึ่งไตรมาส (⚪ = ไม่มีเลย เพราะไม่ใช่ทุกบริษัทจัด Oppday)</td></tr><tr><td>ThaiVI</td><td>ไม่บังคับ</td><td>ดึงครั้งล่าสุดไม่เกิน 7 วัน</td></tr><tr><td>Broker</td><td>ไม่บังคับ</td><td>บทวิเคราะห์ฉบับใหม่สุดไม่เกิน 90 วัน</td></tr><tr><td>SET news</td><td>ไม่บังคับ</td><td>ข่าวใหม่สุดที่เก็บไว้ไม่เกิน 30 วัน (ไม่ติ๊กให้อัตโนมัติ)</td></tr><tr><td>NotebookLM</td><td>ไม่บังคับ</td><td>ทุกไฟล์ที่ควรแพ็กอยู่ในสมุดและตรวจแล้ว</td></tr></tbody></table>
+<ul><li>รายการบังคับที่ขาด = 🔴 error · รายการไม่บังคับไม่เคยเป็นสีแดง</li><li>บริษัทที่ปีบัญชีไม่ได้จบเดือนธันวาคม อาจขึ้นแดงที่ FS หรือ One Report ให้อ่านรายละเอียดในแถว</li></ul>
+<h2>เอาข้อมูลจากไหน</h2>
+<ul><li><b>ตอนตรวจ</b>: อ่านจากคลังและฐานข้อมูลในเครื่องเท่านั้น ไม่ใช้เน็ต (<code>D:\data_lake\TH\&lt;T&gt;\filings\</code>, <code>transcripts\</code>, <code>data\thaivi.db</code>, <code>data\broker_research.db</code>, <code>data\set_news.db</code>, <code>_nlm_staged\manifest.json</code>)</li><li><b>ตอนดึง</b>: ใช้แหล่งของแต่ละสคริปต์ คือ SET / ก.ล.ต. iDisc / YouTube (ผ่าน fetch_update → fetch_set), board.thaivi.org, Settrade + พอร์ทัลโบรกเกอร์ และข่าว SET</li></ul>
+<h2>ไฟล์ที่ได้</h2>
+<ul><li>ไฟล์ใหม่ในคลัง <code>D:\data_lake\TH\&lt;T&gt;\filings\</code>, <code>transcripts\</code>, <code>references\</code> (ชื่อมาตรฐาน + <code>.txt</code> คู่) ตามรายการที่ติ๊ก</li><li><code>INDEX.csv</code> / <code>MANIFEST.md</code> สร้างใหม่ทุกครั้ง</li><li>NotebookLM (ถ้าเลือก Upload): แหล่งใหม่ใน <code>&lt;T&gt;\_nlm_staged\</code> และในสมุด NotebookLM ของหุ้น</li><li>log: <code>logs\fetch_sync_runs\</code> · บันทึก: หนึ่งบรรทัด <code>fetch_sync</code> ต่อหุ้นใน <code>logs\activity_audit.jsonl</code></li></ul>
+<h2>ทำเสร็จแล้วดูได้อย่างไร</h2>
+<ul><li>กล่องความคืบหน้าด้านบนของแท็บ: หุ้นและขั้นที่กำลังทำ, log และ <b>การ์ด Readiness</b> เมื่อจบ</li><li>ถ้ารายการบังคับ <b>ยังขาดหลังรันจบ</b> (SET ยังไม่ประกาศ หรือดึงไม่สำเร็จ) จะขึ้นกล่องแดง &quot;Still missing after the run&quot;</li><li>เลือกหุ้นเดิมอีกครั้ง ตารางจะแสดงสถานะล่าสุด</li></ul>
+<h2>วิธีรัน</h2>
+<p><b>บนแดชบอร์ด</b></p>
+<p><b>A · หุ้นเดียว</b> (ส่วนบน)</p>
+<ol><li>เลือกหุ้น ตารางสถานะขึ้นทันที</li><li>กล่องแดงบอกรายการบังคับที่ขาด แต่ละแถวมีช่อง <b>Fetch</b> ให้ติ๊ก (ติ๊กไว้ให้แล้วถ้าขาดหรือล้าหลัง)</li><li><b>After the fetch: NotebookLM</b> เลือก Upload (ค่าเริ่มต้นเมื่อสมุดยังไม่ทันสมัย) / Preview / Off</li><li>กด <b>Run for \&lt;T&gt;</b> รันเบื้องหลัง · <b>Stop</b> หยุดหลังขั้นปัจจุบัน บรรทัดใต้ปุ่มบอกขั้นที่จะรัน</li></ol>
+<p><b>B · รายชื่อหุ้น</b> (ส่วนล่าง)</p>
+<ol><li>เลือกรายชื่อ (Holdlist + watchlist · Watchlist · Holdlist · All in lake) แล้วกด <b>Check all</b></li><li>ได้หนึ่งแถวไฟต่อหุ้น หุ้นที่รายการบังคับขาดอยู่บนสุด</li><li>เลือกรายการไม่บังคับที่ยอมให้ดึง (Oppday, ThaiVI, Broker, SET news) และโหมด NotebookLM</li><li>กด <b>Fetch what&#x27;s missing</b> แต่ละหุ้นดึงเฉพาะที่การตรวจของหุ้นนั้นบอกว่าขาด</li></ol>
+<p><b>สิ่งที่หนึ่งรอบทำ</b>: FS / MD&amp;A / One Report / Oppday → <code>fetch_update --period &lt;ไตรมาสที่ควรมี&gt; --case 7 --parts ...</code> หนึ่งครั้ง ·<br>ThaiVI → <code>fetch_thaivi</code> · Broker → <code>fetch_broker --step consensus pack export</code> · SET news → <code>set_news --symbol</code><br>แล้วทุกครั้ง: <code>rebuild_index</code> → NotebookLM (Upload = <code>nlm_update --apply</code>, Preview = ดูก่อน) → <code>readiness</code></p>
+<p><b>บนบรรทัดคำสั่ง</b></p>
+<pre><code>python -X utf8 scripts\fetch_sync.py VIH,RJH --check                # ดูสถานะอย่างเดียว
+python -X utf8 scripts\fetch_sync.py VIH --do mda,report --nlm upload
+python -X utf8 scripts\fetch_sync.py VIH,RJH,BH --do auto --include oppday,thaivi
+python -X utf8 scripts\fetch_sync.py VIH --do none --nlm upload     # เฉพาะ index + NotebookLM + readiness
+python -X utf8 scripts\fetch_sync.py --stop</code></pre>
+<table><thead><tr><th>ตัวเลือก</th><th>ผล</th></tr></thead><tbody><tr><td><code>--check</code></td><td>ตรวจอย่างเดียว ไม่ดึง (<code>--json</code> ได้ผลแบบโปรแกรมอ่าน)</td></tr><tr><td><code>--do fs,mda,report,oppday,thaivi,broker,news</code></td><td>ดึงเฉพาะรายการเหล่านี้</td></tr><tr><td><code>--do auto</code></td><td>ต่อหุ้น: ดึงสิ่งที่การตรวจบอกว่าขาด (ใช้ในส่วน B)</td></tr><tr><td><code>--include oppday,thaivi,broker</code></td><td>ใช้กับ <code>--do auto</code>: รายการไม่บังคับที่ยอมให้ดึง</td></tr><tr><td><code>--do none</code></td><td>ไม่ดึงอะไร ทำแค่ rebuild_index / NotebookLM / readiness</td></tr><tr><td><code>--nlm upload\|preview\|off</code></td><td>NotebookLM หลังดึง (ไม่ใส่ = Upload ถ้าสมุดยังไม่ทันสมัย)</td></tr><tr><td><code>--stop</code></td><td>หยุดหลังขั้นปัจจุบัน</td></tr></tbody></table>
+<h2>วิธีป้องกันการโหลดซ้ำ (how to prevent duplication load)</h2>
+<ul><li><b>ตรวจก่อนดึง</b>: ดึงเฉพาะรายการที่ติ๊ก ซึ่งค่าเริ่มต้นคือรายการที่ขาดหรือล้าหลังเท่านั้น รายการที่ 🟢 ไม่ถูกดึง</li><li><b>ดึงเฉพาะไตรมาสเดียว</b>: งบใช้ <code>fetch_update --period</code> ไม่ดึงประวัติทั้งหมด</li><li><b>คลังเพิ่มอย่างเดียว</b>: ขั้นเข้าคลังคัดลอกเฉพาะไฟล์ใหม่ ตรวจ sha256 ไม่เขียนทับ ไม่ลบ</li><li><b>NotebookLM</b>: แพ็กเฉพาะไฟล์ที่ยังไม่อยู่ในสมุด ไม่อัปโหลดแหล่งเดิมซ้ำ</li><li>รันได้ทีละรอบ (<code>data\fetch_sync\run.lock</code>) และแดชบอร์ดรอถ้า fetch_update หรือ fetch_set กำลังทำงาน</li></ul>
+<h2>ข้อควรรู้</h2>
+<ul><li>หุ้นใน blacklist และหุ้นที่ยังไม่มีโฟลเดอร์ในคลังจะถูกปฏิเสธ → ใช้ <b>Fetch → new stock</b></li><li>หุ้นที่ <b>ยังไม่มีงบในคลังเลย</b> แถว FS จะบอกว่า &quot;no filings yet&quot; และส่วน B มีกล่องเหลืองรายชื่อหุ้นเหล่านี้ fetch_sync ดึงแค่หนึ่งไตรมาส ประวัติเต็มต้องใช้ new stock (ณ 21 พ.ย. 2569 มี 39 จาก 50 ตัวใน holdlist + watchlist)</li><li>ขั้นที่ล้มไม่หยุดขั้นถัดไป</li><li><code>update_stock.py</code> และ <code>dashboard\quick_update_ui.py</code> ยังเก็บไว้ แต่แดชบอร์ดไม่ได้ใช้แล้ว</li></ul></article></main></body></html>

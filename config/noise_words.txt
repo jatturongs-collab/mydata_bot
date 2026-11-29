@@ -1,0 +1,13 @@
+# DRAFT - NOT ACTIVE. Not read by any script yet (PENDING-6).
+# One keyword per line; a news headline containing any of them is hidden from exports / Telegram / AI.
+# The database always keeps every news item. Edit freely: add, delete, or comment out with '#'.
+ประชุมสามัญผู้ถือหุ้น
+ขอเชิญประชุม
+หนังสือมอบฉันทะ
+ESOP
+ใบสำคัญแสดงสิทธิ
+กำหนดการใช้สิทธิ
+มูลค่าทรัพย์สินสุทธิ
+NAV
+รายงานการถือหลักทรัพย์
+แบบรายงานการเปลี่ยนแปลงการถือหลักทรัพย์

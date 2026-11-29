@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fetch_set</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>คู่มือ: fetch_set.py — งบการเงิน MD&amp;A One Report Oppday จาก SET / ก.ล.ต.</h1>
+<p>แดชบอร์ด: หน้า <b>Fetch → แท็บ fetch_set → แท็บย่อย fetch_set</b> · โค้ด <code>scripts\fetch_set.py</code><br>(ปรับปรุงคู่มือ 21 พ.ย. 2569 · ส่วน Quarterly update ย้ายไป <code>fetch_update_MANUAL.md</code>)</p>
+<h2>ทำอะไร</h2>
+<p>ดึงเอกสารที่บริษัทจดทะเบียนไทยยื่นเอง ลงที่พักไฟล์ (staging) แล้วทำเป็น Markdown ที่อ่านได้ จากนั้นคัดลอกไฟล์ใหม่เข้าคลัง<br>ตามชื่อมาตรฐาน (ชื่อทุกไฟล์มาจาก <code>make_name()</code> ใน <code>scripts\naming.py</code>)</p>
+<pre><code>SET / ก.ล.ต. iDisc / Jitta / YouTube ──► data\staging\&lt;TICKER&gt;\          ที่พักไฟล์ (ลบหลังคัดลอกเข้าคลังสำเร็จ)
+                                     └─► D:\data_lake\TH\&lt;TICKER&gt;\
+                                            filings\       FS, MD&amp;A, One Report
+                                            transcripts\   Oppday slides, Oppday transcript, JUMP+
+                                            references\    SET factsheet, Jitta factsheet</code></pre>
+<p>ใช้ตอน: หุ้นใหม่ (ประวัติเต็ม), ไตรมาสใหม่ (<code>--period</code>), หรือรีเฟรช factsheet ถ้าแค่ไตรมาสใหม่ของหุ้นที่มีอยู่แล้ว ใช้<br><b>fetch_update</b> หรือ <b>fetch_sync</b> จะง่ายกว่า</p>
+<h2>เอาข้อมูลจากไหน</h2>
+<table><thead><tr><th>ขั้น</th><th>แหล่ง</th><th>เข้าคลังที่</th></tr></thead><tbody><tr><td>งบ FS (ค่าเริ่มต้น 20 ไตรมาส)</td><td>ก.ล.ต. iDisc (zip)</td><td>filings</td></tr><tr><td>MD&amp;A ไทย + อังกฤษ</td><td>ข่าว SET (PDF)</td><td>filings</td></tr><tr><td>FS2 งบรายไตรมาส / FS3 งบรายปี</td><td>ข่าว SET</td><td>filings</td></tr><tr><td>แบบ 56-1 One Report</td><td>SET</td><td>filings</td></tr><tr><td>Oppday slides + ลิงก์ YouTube</td><td>SET</td><td>transcripts</td></tr><tr><td>Oppday transcript (คำบรรยาย YouTube ผ่าน yt-dlp)</td><td>YouTube</td><td>transcripts</td></tr><tr><td>JUMP+ (แผนและความคืบหน้า)</td><td>SET</td><td>transcripts</td></tr><tr><td>SET factsheet, Jitta factsheet</td><td>set.or.th API, Jitta</td><td>references</td></tr></tbody></table>
+<h2>ไฟล์ที่ได้</h2>
+<p><b>คลังข้อมูล</b> <code>D:\data_lake\TH\&lt;T&gt;\</code> ชื่อแบบ <code>YYYY-MM-DD_&lt;TYPE&gt;_&lt;PERIOD&gt;[_subtype][_vN].&lt;ext&gt;</code> เช่น</p>
+<ul><li><code>filings\2026-11-13_FS_Q3-2569_statements.pdf</code> และ <code>.txt</code> คู่กัน</li><li><code>filings\2026-11-13_MDA_Q3-2569.pdf</code></li><li><code>filings\2026-03-26_One-Report_2568.pdf</code></li><li><code>transcripts\2026-11-16_Oppday_Q3-2569_slides.pdf</code>, <code>transcripts\2026-11-16_Oppday_Q3-2569_transcript.md</code></li><li><code>transcripts\2026-03-26_JUMP-plus_2569_plan.pdf</code></li></ul>
+<p>PDF ทุกไฟล์ที่เข้าคลังใหม่ได้ <code>.txt</code> คู่ทันที (ตั้งแต่ 20 พ.ย. 2569) เพื่อให้ agent และ NotebookLM อ่านได้</p>
+<p><b>อื่น ๆ</b> <code>D:\data_lake\INDEX.csv</code> และ <code>&lt;T&gt;\MANIFEST.md</code> / <code>manifest.json</code> สร้างใหม่หลังคัดลอก ·<br><code>D:\data_lake\etc\_migration\mapping_thstock.csv</code> (ไฟล์ไหนไปไหน) · <code>needs_decision_thstock.csv</code> (ไฟล์ที่วันที่หรืองวดไม่แน่นอน ไม่คัดลอก<br>รอเจ้าของตัดสิน)</p>
+<h2>ทำเสร็จแล้วดูได้อย่างไร</h2>
+<ul><li>แดชบอร์ด: เมื่อรอบจบ จะมี <b>การ์ด Readiness</b> ใต้แผง แสดงไฟของแต่ละหุ้น (raw data, index, NotebookLM) พร้อมปุ่มแก้</li><li>หน้า <b>Readiness</b> หรือแท็บ <b>fetch_sync</b> เลือกหุ้นแล้วดูว่า FS, MD&amp;A, One Report ครบหรือยัง</li><li>เปิด <code>D:\data_lake\TH\&lt;T&gt;\MANIFEST.md</code> ดูรายการไฟล์ทั้งหมดของหุ้น</li><li>log ของรอบที่สั่งจากแดชบอร์ด: <code>logs\fetch_set_runs\</code> · บันทึกการทำงาน: <code>logs\activity_audit.jsonl</code></li></ul>
+<h2>วิธีรัน</h2>
+<p><b>บนแดชบอร์ด</b> หน้า Fetch → fetch_set → fetch_set</p>
+<ul><li><b>Stocks</b>: Single, Multiple (คั่นด้วยจุลภาค), Holdlist หรือ Watchlist (ตัด blacklist ออกให้)</li><li><b>Mode</b><ul><li><b>Quarter</b> (<code>--period</code>): เลือกปี พ.ศ. + Q1–Q4 หรือ Latest · <b>Also fetch</b> One Report / Transcripts / JUMP+</li><li><b>Quick update</b> (<code>--quick</code>): ย้อนหลัง N วัน · <b>ไม่ดึง MD&amp;A, FS2, FS3, One Report</b></li><li><b>Full history</b>: ทุกอย่าง (หุ้นใหม่)</li><li><b>Factsheets only</b>, <b>Rebuild md (offline)</b> (ทำ Markdown ใหม่จากไฟล์ที่มี ไม่ใช้เน็ต, OCR ได้)</li></ul></li><li><b>Toggles</b>: Overwrite existing files, <b>Publish to lake</b> (ปิด = ไม่เข้าคลัง), Lake dry run, Show browser</li><li><b>After fetch: NotebookLM</b>: Off / <b>Ask</b> (ค่าเริ่มต้น) / Auto</li><li><b>Advanced: skip steps, history depth</b>: <b>Click to Skip</b> ขั้นที่ไม่ต้องการรอบนี้ และจำนวนไตรมาส FS, ปี MD&amp;A, ปี Oppday, จำนวน transcript สูงสุด, ภาษา MD&amp;A</li><li>แผงแสดงคำสั่งจริงก่อนเริ่ม (คัดลอกไปรันในเทอร์มินัลได้) · <b>Start fetch_set</b> รันเบื้องหลัง · <b>Stop after current stock</b></li><li>รันได้ทีละรอบ ระหว่างที่ fetch_update ทำงาน ปุ่ม Start จะกดไม่ได้</li></ul>
+<p><b>บนบรรทัดคำสั่ง</b> (ในโฟลเดอร์ <code>D:\.AI\mydata_bot</code>)</p>
+<pre><code>python -X utf8 scripts\fetch_set.py VIH                          # หุ้นใหม่ ดึงทุกอย่าง
+python -X utf8 scripts\fetch_set.py VIH,BCH,CHG --period 2569Q3  # เฉพาะไตรมาส
+python -X utf8 scripts\fetch_set.py VIH --period latest --with-reports --with-transcripts
+python -X utf8 scripts\fetch_set.py VIH --quick --quick-days 90
+python -X utf8 scripts\fetch_set.py watchlist.txt --factsheets-only --overwrite
+python -X utf8 scripts\fetch_set.py VIH --lake-dry-run           # ดูชื่อไฟล์ที่จะเข้าคลัง ไม่คัดลอก
+python -X utf8 scripts\fetch_set.py --stop                       # หยุดหลังหุ้นตัวปัจจุบัน</code></pre>
+<table><thead><tr><th>ตัวเลือก</th><th>ผล</th></tr></thead><tbody><tr><td><code>--period 2569Q3</code></td><td>เฉพาะงวดนั้น (<code>2026Q3</code>, <code>Q3/2569</code>, <code>latest</code> ก็ได้) · ข้าม One Report, JUMP+, transcript ถ้าไม่ใส่ <code>--with-reports</code>, <code>--with-jump-plus</code>, <code>--with-transcripts</code> · FS3 เฉพาะ Q4</td></tr><tr><td><code>--quick</code>, <code>--quick-days N</code></td><td>ย้อนหลัง N วัน (90) · ไม่ดึง MD&amp;A, FS2, FS3, One Report</td></tr><tr><td><code>--fs-periods N</code> / <code>--mda-years N</code> / <code>--oppday-years N</code> / <code>--limit N</code></td><td>ความลึกย้อนหลัง</td></tr><tr><td><code>--skip-fs --skip-fs2 --skip-fs3 --skip-mda --skip-reports --skip-oppday --skip-transcripts --skip-jump-plus --skip-set-factsheet --skip-jitta</code></td><td>ข้ามขั้น</td></tr><tr><td><code>--factsheets-only</code></td><td>เฉพาะ factsheet</td></tr><tr><td><code>--rebuild-md [--ocr]</code></td><td>ทำ Markdown ใหม่จากไฟล์ที่มี ไม่ใช้เน็ต</td></tr><tr><td><code>--no-lake</code> / <code>--lake-dry-run</code></td><td>ไม่เข้าคลัง / ดูชื่อที่จะเข้าคลัง</td></tr><tr><td><code>--keep-staging</code></td><td>ไม่ลบที่พักไฟล์หลังคัดลอก</td></tr><tr><td><code>--nlm off\|ask\|auto</code></td><td>NotebookLM หลังเข้าคลัง</td></tr><tr><td><code>--overwrite</code></td><td>ดึง factsheet และ transcript ใหม่แม้มีแล้ว</td></tr></tbody></table>
+<h2>วิธีป้องกันการโหลดซ้ำ (how to prevent duplication load)</h2>
+<ul><li><b>คลังไม่ซ้ำแน่นอน</b>: ขั้นเข้าคลังคัดลอกเฉพาะไฟล์สถานะ NEW (ยังไม่อยู่ในคลัง) ตรวจ sha256 หลังคัดลอก ไม่เขียนทับและไม่ลบ ไฟล์ที่มีแล้ว ถ้าชื่อชนแต่เนื้อหาต่าง ไฟล์ใหม่ได้ <code>_v2</code></li><li><b>แต่การดาวน์โหลดลงที่พักไฟล์ส่วนใหญ่ดึงซ้ำ</b>: FS, MD&amp;A, FS2/FS3, Oppday slides, JUMP+ ดาวน์โหลดใหม่ทุกรอบ (เปลืองเวลาเน็ต แต่ไม่ทำให้คลังเสีย) ข้ามเฉพาะ: factsheet ที่มีแล้ว, transcript ที่มีแล้ว, One Report ที่ไบต์ตรงกัน</li><li><b>วิธีลดการดึงซ้ำ</b>: ใช้ <code>--period</code> (หรือ fetch_update / fetch_sync) แทน Full history · ใช้ <b>Click to Skip</b> / <code>--skip-*</code> กับขั้นที่ไม่ต้องการ</li><li>รันได้ทีละรอบ (<code>data\fetch_set\run.lock</code>) รอบที่สองจะได้ <code>[busy]</code></li></ul>
+<h2>ข้อควรรู้</h2>
+<ul><li><code>--quick</code> ไม่ดึง MD&amp;A และ One Report ถ้าต้องการ ให้ใช้ Quarter mode, fetch_update หรือ fetch_sync</li><li>SEC iDisc บางครั้งปฏิเสธ HTTP ธรรมดา สคริปต์จะเปลี่ยนไปใช้เบราว์เซอร์จริง ไม่มีการหลบบอตหรือแก้ CAPTCHA</li><li>ชุดใหญ่ใช้เวลานาน (เบราว์เซอร์ + PDF หลายสิบไฟล์ต่อหุ้น)</li><li>ต้องมี <code>playwright</code>, <code>requests</code>, <code>pymupdf</code>, <code>yt-dlp</code> (transcript), LibreOffice (ไฟล์ <code>.doc/.xls</code> เก่า, ไม่บังคับ), Tesseract (<code>--ocr</code>, ไม่บังคับ)</li></ul></article></main></body></html>

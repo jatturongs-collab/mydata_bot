@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fetch_thaivi</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>คู่มือ: fetch_thaivi.py + thaivi_db.py — กระทู้ ThaiVI ห้องร้อยคนร้อยหุ้น</h1>
+<p>ย้ายเข้า mydata_bot 16 พ.ย. 2569 · เพิ่ม SQLite, ระดับผู้เขียน และปุ่มบนแดชบอร์ดในวันเดียวกัน</p>
+<h2>ทำอะไร</h2>
+<p>สคริปต์เปิดกระทู้ของหุ้นบน board.thaivi.org แล้วเก็บทุกโพสต์ ได้แก่ ผู้เขียน วันที่ ไลก์ คอมเมนต์ และเนื้อหา</p>
+<pre><code>fetch_thaivi.py ──► data\thaivi\&lt;TICKER&gt;\                 ที่เก็บทำงาน (หน้าดิบ, JSON, MANIFEST, DIGEST)
+                ├─► data\thaivi.db                         ทุกโพสต์ เก็บโพสต์ละครั้งเดียว
+                └─► D:\data_lake\TH\&lt;TICKER&gt;\references\   new-posts ทุกครั้งที่มีโพสต์ใหม่ + ชุดเต็มเดือนละครั้ง</code></pre>
+<h2>เอาข้อมูลจากไหน</h2>
+<ul><li>กระทู้หุ้นในห้อง <b>ร้อยคนร้อยหุ้น</b> บน <code>board.thaivi.org</code> (หนึ่งกระทู้ต่อหุ้น) ต้องล็อกอินด้วยบัญชีของเจ้าของ</li><li>รายชื่อหุ้นมาจาก <code>config\holdlist.txt</code>, <code>watchlist.txt</code> และ all-list (ตัด blacklist ออก)</li><li>ระดับผู้เขียนมาจาก <code>config\thaivi_authors.txt</code> (ด้านล่าง)</li></ul>
+<h2>ระดับผู้เขียน: <code>config\thaivi_authors.txt</code></h2>
+<table><thead><tr><th>หมวด</th><th>ความหมาย</th></tr></thead><tbody><tr><td><code>[L1]</code> 👑</td><td>Level 1–2 Star VIP &amp; institutional เช่น pop5888, A445838, ampare, ohm150</td></tr><tr><td><code>[L3]</code> 💎</td><td>Level 3 Elite community มีทั้งหมด 36 ชื่อ</td></tr><tr><td>(ไม่อยู่ในรายชื่อ) 👥</td><td>Level 4 สมาชิกทั่วไป</td></tr><tr><td><code>[SKIP]</code> 🚫</td><td>บัญชีข่าวหรือบอต (IndyVI, pakapong_u, RnD-VI, บั๊กโจ้) เก็บไว้ในข้อมูล แต่ไม่นับในตารางและไม่แสดงในไฟล์ระดับ</td></tr></tbody></table>
+<ul><li>เพิ่มหรือย้ายชื่อได้โดยแก้บรรทัดในไฟล์นี้ ตัวพิมพ์เล็กหรือใหญ่ไม่มีผล</li><li>ถ้าชื่อเดียวกันอยู่สองหมวด หมวดแรกที่พบจะถูกใช้</li><li>ระดับคิดตอนสร้างผลลัพธ์ แก้ไฟล์แล้วรอบต่อไปใช้ระดับใหม่ทันที ไม่ต้องแก้ฐานข้อมูล</li></ul>
+<h2>วิธีรัน</h2>
+<p><b>บนแดชบอร์ด</b> หน้า Fetch มีส่วน ThaiVI ร้อยคนร้อยหุ้น</p>
+<ul><li><b>เลือกหุ้น</b>: Single (ตัวเดียว), Multiple (คั่นด้วยจุลภาค เช่น <code>BH,CPALL,VIH</code>), Holdlist, Watchlist หรือ All-list ถ้าพิมพ์ชื่อหุ้นที่ไม่อยู่ใน all-list จะมีคำเตือน</li><li><b>Pages</b>: Auto หรือ Whole thread</li><li><b>Cache only</b>: ไม่เขียนลงคลัง</li><li><b>Dry run</b>: แสดงรายชื่อหุ้นที่จะดึง โดยไม่ดึงจริง</li><li><b>Start fetch</b>: รันเบื้องหลัง ปิดหน้าเว็บได้ หน้าจะแสดงความคืบหน้าทุก 5 วินาที ได้แก่ หุ้นที่ทำเสร็จ โพสต์ใหม่ 👑 และ 💎 รวมถึงท้าย log</li><li><b>Stop after current stock</b>: หยุดหลังทำหุ้นตัวที่กำลังทำอยู่เสร็จ รอบหน้าจะทำต่อจากที่ค้าง</li><li>รันได้ทีละรอบ ระหว่างที่มีรอบทำงานอยู่ ปุ่ม Start จะกดไม่ได้</li></ul>
+<p><b>บนบรรทัดคำสั่ง</b> (ในโฟลเดอร์ <code>D:\.AI\mydata_bot</code>)</p>
+<pre><code>python -X utf8 scripts\fetch_thaivi.py BH
+python -X utf8 scripts\fetch_thaivi.py BH,CPALL,VIH
+python -X utf8 scripts\fetch_thaivi.py --holdlist            # หรือ --watchlist  --alllist  --queue
+python -X utf8 scripts\fetch_thaivi.py --holdlist --dry-run
+python -X utf8 scripts\fetch_thaivi.py --stop                # สั่งให้รอบที่กำลังทำงานหยุดหลังหุ้นตัวปัจจุบัน
+python -X utf8 scripts\fetch_thaivi.py BH --digest-only      # สร้าง DIGEST ใหม่ ไม่เปิดเว็บ</code></pre>
+<table><thead><tr><th>ตัวเลือก</th><th>ผล</th></tr></thead><tbody><tr><td>(ไม่ใส่)</td><td>Auto: หุ้นที่ดึงครั้งแรกอ่าน 50 หน้าล่าสุด รอบต่อไปอ่านต่อจากหน้าสุดท้ายที่เก็บไว้</td></tr><tr><td><code>-n &lt;N&gt;</code></td><td>ตรวจเฉพาะ N หน้าล่าสุด</td></tr><tr><td><code>--all</code></td><td>ทั้งกระทู้</td></tr><tr><td><code>--refetch</code></td><td>ดาวน์โหลดหน้าในช่วงซ้ำ แม้จะมีในที่เก็บแล้ว</td></tr><tr><td><code>--no-lake</code></td><td>เก็บเฉพาะที่เก็บทำงานและฐานข้อมูล ไม่เขียนลงคลัง</td></tr><tr><td><code>--snapshot</code></td><td>เขียนชุดเต็มลงคลังเพิ่มด้วย (ปกติเขียนเดือนละครั้ง)</td></tr><tr><td><code>--delay &lt;วินาที&gt;</code></td><td>เว้นระยะระหว่างหน้า ค่าเริ่มต้น 1.5 วินาที ต่ำสุด 1.0</td></tr></tbody></table>
+<p>หน้าที่เก็บไว้แล้วจะไม่ถูกดาวน์โหลดซ้ำ ยกเว้นสองกรณี: หน้าสุดท้ายของกระทู้ ซึ่งอาจมีโพสต์ใหม่ และหน้าที่ตอนเก็บยังมีโพสต์ไม่ครบ 30 โพสต์ ถ้ามีโพสต์ใหม่เกิน 50 หน้านับจากรอบก่อน สคริปต์ก็ยังอ่านต่อจากหน้าที่ค้างไว้ จึงไม่มีหน้าตกหล่น</p>
+<h2>ไฟล์ที่ได้</h2>
+<p><b>ที่เก็บทำงาน</b> <code>data\thaivi\&lt;T&gt;\</code></p>
+<table><thead><tr><th>ไฟล์</th><th>เนื้อหา</th></tr></thead><tbody><tr><td><code>&lt;T&gt;_Page_NNN.txt</code></td><td>หน้าดิบ บรรทัด <code>POST_IDS:</code> คือเลขโพสต์ถาวรของเว็บบอร์ด</td></tr><tr><td><code>&lt;T&gt;_posts_data.json</code></td><td>โพสต์แบบมีโครงสร้าง</td></tr><tr><td><code>MANIFEST_thaivi.md</code></td><td><b>Top 5 ผู้เขียนที่ได้ Like รวมสูงสุด และ Top 10 โพสต์ที่ Like มากที่สุด แยกตาม 👑 L1–2, 💎 L3, 👥 L4 และ 🌐 ภาพรวม</b></td></tr><tr><td><code>DIGEST_thaivi_levels.md</code></td><td><b>เนื้อหาเต็มของทุกโพสต์ L1–2 และ L3 ใหม่สุดก่อน พร้อมลิงก์ไปที่โพสต์</b></td></tr><tr><td><code>DIGEST_thaivi_*.md</code></td><td>entities, topics, index และ members สำหรับ LLM</td></tr></tbody></table>
+<p><b>คลังข้อมูล</b> <code>D:\data_lake\TH\&lt;T&gt;\references\</code> (option B)</p>
+<ul><li><code>YYYY-MM-DD_THAIVI_new-posts.md</code> เขียนทุกรอบที่มีโพสต์ใหม่ มีเฉพาะโพสต์ใหม่ของรอบนั้น แยกตามระดับ ครั้งแรกที่ดึงหุ้นตัวนั้นจะไม่เขียนไฟล์นี้</li><li>ชุดเต็ม <code>YYYY-MM-DD_THAIVI_{posts.json, combined.txt, manifest.md, digest-*.md}</code> เขียนในรอบแรกของแต่ละเดือน</li><li>ถ้าวันเดียวกันมีไฟล์ชื่อซ้ำ ไฟล์ใหม่ได้ <code>_v2</code> สคริปต์ไม่เขียนทับหรือลบไฟล์เดิม</li></ul>
+<h2>ทำเสร็จแล้วดูได้อย่างไร</h2>
+<ul><li>แดชบอร์ด: ระหว่างรันเห็นหุ้นที่ทำเสร็จ โพสต์ใหม่ 👑 และ 💎 และท้าย log · จบแล้วมี <b>การ์ด Readiness</b> ไฟ <code>thaivi</code> บอกว่าดึงล่าสุดเมื่อไร</li><li>อ่านสรุปเร็ว: <code>data\thaivi\&lt;T&gt;\MANIFEST_thaivi.md</code> (ผู้เขียนและโพสต์ยอดนิยมแยกระดับ) และ <code>DIGEST_thaivi_levels.md</code> (โพสต์ L1–3 เต็ม)</li><li>ในคลัง: <code>D:\data_lake\TH\&lt;T&gt;\references\YYYY-MM-DD_THAIVI_new-posts.md</code> (เฉพาะโพสต์ใหม่ของรอบนั้น)</li><li>ค้นทุกหุ้น: <code>python -X utf8 scripts\thaivi_db.py level 3 --since 2026-11-01</code> (ดูหัวข้อฐานข้อมูลด้านล่าง)</li></ul>
+<h2>วิธีป้องกันการโหลดซ้ำ (how to prevent duplication load)</h2>
+<ul><li><b>หน้า</b>: หน้าที่เก็บไว้แล้วใน <code>data\thaivi\&lt;T&gt;\</code> ไม่ดาวน์โหลดซ้ำ ยกเว้นหน้าสุดท้ายของกระทู้ และหน้าที่ตอนเก็บยังไม่ครบ 30 โพสต์ รอบถัดไปอ่านต่อจากหน้าที่ค้าง</li><li><b>โพสต์</b>: ใน <code>data\thaivi.db</code> หนึ่งโพสต์คือหนึ่งแถว (กระทู้ + เลขโพสต์ + เลขโพสต์ถาวรของเว็บบอร์ด) เก็บครั้งเดียว</li><li><b>คลัง</b>: ไฟล์ <code>new-posts</code> มีเฉพาะโพสต์ที่ยังไม่เคยเห็น ชุดเต็มเขียนเดือนละครั้ง ชื่อชนในวันเดียวกันได้ <code>_v2</code> ไม่เขียนทับ</li><li><code>--refetch</code> เท่านั้นที่บังคับดาวน์โหลดหน้าซ้ำ · รันได้ทีละรอบ</li></ul>
+<h2>ฐานข้อมูล <code>data\thaivi.db</code> และคำสั่งค้น</h2>
+<pre><code>python -X utf8 scripts\thaivi_db.py level 3 --since 2026-11-01          # โพสต์ Level 3 ทุกหุ้น ใหม่สุดก่อน
+python -X utf8 scripts\thaivi_db.py level 1 --ticker BH --full          # เนื้อหาเต็ม
+python -X utf8 scripts\thaivi_db.py author firstee
+python -X utf8 scripts\thaivi_db.py search &quot;ประกันสังคม&quot; --level 3
+python -X utf8 scripts\thaivi_db.py stats
+python -X utf8 scripts\thaivi_db.py backfill --holdlist                 # โหลด JSON ที่มีอยู่ ไม่ใช้เน็ต</code></pre>
+<ul><li><b>ไม่มีโพสต์ซ้ำ</b>: แต่ละโพสต์คือหนึ่งแถว ระบุด้วยกระทู้กับเลขโพสต์ และเลขโพสต์ถาวรของเว็บบอร์ด ถ้ามีโพสต์ก่อนหน้าถูกลบจนเลขโพสต์เลื่อน สคริปต์จะจับได้</li><li><b>ไลก์ไม่ลดจากการอ่านพลาด</b>: ตาราง <code>likes_history</code> บันทึกเมื่อจำนวนไลก์เปลี่ยน</li><li><b>ค้นภาษาไทย</b>: ใช้ trigram ต้องพิมพ์อย่างน้อย 3 ตัวอักษร คำที่สั้นกว่านั้นจะค้นแบบ LIKE แทน</li></ul>
+<h2>การเข้าสู่ระบบ</h2>
+<ul><li>ใส่ <code>THAIVI_USERNAME</code> และ <code>THAIVI_PASSWORD</code> (หรือ <code>THAIVI_COOKIE</code>) ใน <code>mydata_bot\.env</code> ด้วยตัวเอง</li><li>session เก็บไว้ที่ <code>data\thaivi\session.json</code></li><li>ถ้าเข้าระบบไม่ได้ หรือเว็บขอ CAPTCHA สคริปต์จะหยุดทั้งชุด ไม่พยายามหลบ</li></ul>
+<h2>การดึงอย่างสุภาพ</h2>
+<ul><li>เว้นระยะ 1.5 วินาทีต่อหน้า</li><li>User-Agent เป็นของ Chromium จริง ต่อท้ายด้วย <code>MyData-research-bot/1.0</code> ไม่ปลอมตัวเป็นเบราว์เซอร์</li><li>ไลก์โหลดตามหลังโพสต์ไม่กี่วินาที สคริปต์รอให้ขึ้นก่อนอ่าน นานสุด 10 วินาทีต่อหน้า</li><li>เวลาโดยประมาณ:<ul><li>หุ้นหนึ่งตัวที่ดึงครั้งแรก: 1–3 นาที</li><li>holdlist ครั้งแรก: ราว 2 ชั่วโมง</li><li>all-list ครั้งแรก: 1–2 วัน</li><li>รอบอัปเดตปกติ: ไม่กี่วินาทีต่อหุ้น</li></ul></li></ul>
+<h2>บันทึกการทำงาน</h2>
+<ul><li><code>logs\activity_audit.jsonl</code>: หนึ่งบรรทัดต่อหุ้น</li><li><code>logs\receipts.jsonl</code>: ใบสรุปหนึ่งบรรทัดต่อการรัน</li><li><code>logs\thaivi_runs\*.log</code>: ผลลัพธ์ของรอบที่สั่งจากแดชบอร์ด</li></ul>
+<h2>ข้อควรรู้</h2>
+<ul><li><b>ความเห็นนักลงทุนรายย่อย ไม่ระบุตัวตน ไม่ผ่านการตรวจ</b> ใช้เป็นเบาะแสเพื่อไปตรวจกับเอกสารบริษัท ห้ามใช้เป็นข้อเท็จจริงหรือตัวเลข</li><li>จำนวนไลก์บอกความนิยม ไม่ได้บอกความถูกต้อง</li><li><code>config\thaivi_trusted_authors.txt</code> ไม่ได้ถูกสคริปต์นี้ใช้แล้ว เพราะถูกแทนด้วย <code>thaivi_authors.txt</code> แต่เก็บไฟล์ไว้ให้เครื่องมืออื่นที่อาจยังอ่านอยู่</li><li><code>run_analysis.py</code>, <code>build_*_report.py</code> และ <code>count_ohm150.py</code> ยังอยู่ที่ <code>D:\AI\script\fetch_thaivi</code></li></ul>
+<h2>ติดตั้งครั้งแรก</h2>
+<pre><code>python -m pip install playwright
+python -m playwright install chromium</code></pre></article></main></body></html>

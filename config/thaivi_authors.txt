@@ -1,0 +1,59 @@
+# ThaiVI author levels (one exact ThaiVI user name per line; case does not matter; '#' = comment).
+# Read by scripts\thaivi_db.py / fetch_thaivi.py. Anyone not listed is Level 4 (general community).
+# A name in two sections counts in the first one. Levels are applied when outputs are built,
+# so editing this file changes every later manifest / query (the database is not rewritten).
+# Replaces thaivi_trusted_authors.txt + thaivi_noise_authors.txt (2026-11-16).
+
+[L1]   # 👑 Level 1-2: Star VIP & institutional
+pop5888
+A445838
+Thai VI ComVisit
+ampare
+ohm150
+max888
+amornkowa
+
+[L3]   # 💎 Level 3: Elite community VI roster (owner's list 2026-11-16; A458838 was a typo of A445838 -> L1)
+tunyatee
+Kaiser
+A631338
+เหรียญ
+SCGLOBAL
+สิปาดัน
+มีทอน
+wj
+sssjjjj
+จอมยุทธอินทรี
+Rocker
+Toro149
+ซั่มหุ้น
+picatos
+investment biker
+คนขายของ
+Notelio
+Linzhi
+Billionaire VI
+VuudD
+kotaro
+offshore-engineer
+vim
+sai
+ลูกอิสาน
+Bird.Songwut
+wpong
+crazyrisk
+phodsawat
+PHATHANIS
+monsoon
+Green
+benzkanin
+worchane
+firstee
+shanghaigeny
+Thai VI Officer
+
+[SKIP] # 🚫 news feeds / bots / admin: kept in the data, never in the rankings or level files
+IndyVI
+pakapong_u
+RnD-VI
+บั๊กโจ้

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fetch_broker → Tisco</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>คู่มือ: Tisco broker fetch — บทวิเคราะห์หุ้นรายตัวของ บล.ทิสโก้</h1>
+<p>เริ่มใช้ 21 พ.ย. 2569 · โค้ด <code>scripts\tisco_db.py</code> (บันทึกการโหลด, ตัวรับไฟล์) + <code>scripts\fetch_broker.py --step tisco</code> (แจกเข้าคลัง) + แท็บ <b>Tisco</b> ในแดชบอร์ด</p>
+<h2>ทำอะไร</h2>
+<p>ดาวน์โหลดบทวิเคราะห์หุ้นรายตัว (Company Report) ของ บล.ทิสโก้ เป็น PDF แล้วแจกเข้าโฟลเดอร์ของหุ้นในรายชื่อที่เลือก PDF ที่เหลือย้ายไปเก็บที่ G: เพื่อไม่ให้กินพื้นที่เครื่อง</p>
+<pre><code>เบราว์เซอร์ที่ล็อกอิน Tisco ──► tisco_db.py serve (ตัวรับไฟล์บนเครื่อง 127.0.0.1)
+                               ├─► D:\data_lake\etc\tisco_broker\         กล่องรับ (inbox) ชั่วคราว
+                               └─► data\tisco.db                           บันทึกทุกฉบับที่โหลดแล้ว
+fetch_broker.py --step tisco ──► D:\data_lake\TH\&lt;TICKER&gt;\references\      หุ้นในรายชื่อที่เลือก (ค่าเริ่มต้น holdlist)
+                               └─► G:\My Drive\data_lake\etc\tisco_broker\ คลังสำรอง (archive) ทุกฉบับที่ออกจาก inbox</code></pre>
+<h2>เอาข้อมูลจากไหน</h2>
+<ul><li>เว็บ TISCO e-Research <code>online.tiscosec.com/er3</code> เมนู <b>Research Papers → Fundamentals → Company Report</b> (pageCode <code>0431</code>) มีราว 9,100 ฉบับ (1,820 หน้า หน้าละ 5 ฉบับ) ย้อนหลังถึงปี 2563</li><li>รายการทั้งหมดมาจาก <code>/er3/researchPaperJson.do?pageCode=0431</code> (วันที่ หัวเรื่อง ชื่อไฟล์ เช่น <code>CORE26110190.pdf</code>)</li><li>PDF แต่ละฉบับมาจาก <code>/er3/Download.do?pageCode=0431&amp;fileName=&lt;ชื่อไฟล์&gt;</code> ซึ่งเป็นที่อยู่เดียวกับปุ่ม PDF บนเว็บ</li><li><b>ต้องล็อกอินด้วยบัญชีของเจ้าของ</b> สคริปต์ไม่เก็บและไม่ใส่รหัสผ่าน ถ้าเปิดลิงก์ตรงโดยยังไม่ได้ล็อกอินผ่านเมนู จะเจอหน้า <code>no_permission.jsp</code></li></ul>
+<h2>ไฟล์ที่ได้</h2>
+<p><b>คลังข้อมูล</b> <code>D:\data_lake\TH\&lt;T&gt;\references\</code> (เฉพาะหุ้นในรายชื่อที่เลือก)</p>
+<table><thead><tr><th>ไฟล์</th><th>เนื้อหา</th></tr></thead><tbody><tr><td><code>&lt;วันที่&gt;_BROKER_TISCO_&lt;หัวเรื่อง&gt;.pdf</code></td><td>ต้นฉบับ (สำเนาจริง ตรวจ sha256 หลังคัดลอก) ชื่อไม่มีเรตติ้งหรือราคาเป้า</td></tr><tr><td><code>&lt;วันที่&gt;_BROKER_TISCO_&lt;หัวเรื่อง&gt;.txt</code></td><td>ข้อความของ PDF มีเครื่องหมาย <code>&lt;!-- page N --&gt;</code></td></tr><tr><td><code>&lt;วันที่&gt;_BROKER_TISCO_&lt;หัวเรื่อง&gt;.card.md</code></td><td>การ์ดอ่านเร็ว</td></tr><tr><td><code>broker_research.md</code>, <code>INDEX.csv</code>, <code>MANIFEST.md</code></td><td>สร้างใหม่ให้อัตโนมัติหลังแจก</td></tr></tbody></table>
+<p>ชื่อไฟล์มาจาก <code>naming.make_name()</code> เหมือนบทวิเคราะห์โบรกเกอร์ทุกเจ้า</p>
+<p><b>กล่องรับ</b> <code>D:\data_lake\etc\tisco_broker\</code> ชื่อ <code>&lt;วันที่&gt;_&lt;TICKER&gt;_&lt;ชื่อไฟล์ Tisco&gt;.pdf</code> เช่น <code>2026-11-20_NEO_CORE26110190.pdf</code> อยู่ที่นี่จนกว่าจะกด Distribute</p>
+<p><b>คลังสำรอง</b> <code>G:\My Drive\data_lake\etc\tisco_broker\</code> ชื่อเดียวกับในกล่องรับ เก็บทุกฉบับ ไม่ลบ</p>
+<p><b>ฐานข้อมูล</b> <code>data\tisco.db</code> ตาราง <code>papers</code> หนึ่งแถวต่อหนึ่งฉบับ: ชื่อไฟล์ Tisco, วันที่, หุ้น, หัวเรื่อง, ลิงก์, อยู่ที่ไหน (<code>inbox</code> / <code>archive</code>), แจกเข้าคลังแล้วหรือยัง (<code>filed</code>), ชื่อไฟล์ในคลัง</p>
+<p><b>ค่าที่เลือกไว้</b> <code>data\tisco_prefs.json</code> (รายชื่อที่แจก, Ask/Auto)</p>
+<h2>ทำเสร็จแล้วดูได้อย่างไร</h2>
+<ul><li><b>แดชบอร์ด</b> หน้า Fetch → แท็บ fetch_broker → แท็บ <b>Tisco</b>: ตัวเลข Downloaded (x / 9,100), Filed in lake, To file for this list, Local inbox, Archive on G: และตารางเลือกดู To file / Filed / Other stocks / All</li><li><b>บรรทัดคำสั่ง</b></li></ul>
+<pre><code>python -X utf8 scripts\tisco_db.py status</code></pre>
+<p>ได้จำนวนทั้งหมด, ใน inbox, ใน archive, แจกแล้ว, ฉบับเก่าสุดและใหม่สุด</p>
+<ul><li><b>ในคลัง</b> เปิด <code>D:\data_lake\TH\&lt;T&gt;\references\</code> ดูไฟล์ <code>*_BROKER_TISCO_*</code> หรือ <code>broker_research.md</code></li><li><b>บันทึกการทำงาน</b>: <code>logs\activity_audit.jsonl</code> (หนึ่งบรรทัดต่อหุ้นที่แจก, ทุก 50 ฉบับที่โหลด และตอนจบรอบโหลด) และ <code>logs\receipts.jsonl</code> (ใบสรุปต่อรอบ)</li></ul>
+<h2>วิธีรัน</h2>
+<p><b>1. ดาวน์โหลด</b> (ต้องมีคนล็อกอิน)</p>
+<ol><li>เปิด browser pane ใน Claude desktop app ไปที่ <code>www.tiscosec.com/tisco-e-service</code> แล้วล็อกอินเอง</li><li>เข้าเมนู Research Papers → Fundamentals → Company Report ให้เห็นรายการ</li><li>บอก Claude ให้โหลด Claude จะ<ul><li>เปิดตัวรับไฟล์: <code>python -X utf8 scripts\tisco_db.py serve</code> (พิมพ์ <code>PORT n</code> ออกมา)</li><li>เปลี่ยนแท็บ Tisco เป็นหน้ารูปลูกศรเล็ก (<code>btn-next.png</code>) ชื่อแท็บ <b>&quot;Tisco downloader - keep open&quot;</b> แล้วรันสคริปต์ในแท็บนั้น</li></ul></li><li><b>ห้ามแตะ browser pane ระหว่างโหลด</b> ห้ามคลิก เปลี่ยนหน้า รีโหลด หรือปิดแท็บ ไม่อย่างนั้นสคริปต์จะหยุด ใช้ Tisco ใน Chrome ได้ตามปกติ</li><li>หน้าจอจะไม่เปลี่ยนระหว่างโหลด สคริปต์ขอ PDF ทีละฉบับเองโดยไม่ต้องคลิก</li></ol>
+<p>ความเร็วที่ใช้: ทีละฉบับ เว้น 1 วินาที (~20–25 ฉบับต่อนาที) ถ้าคำขอค้างเกิน 60 วินาที 3 ครั้งติด จะพัก 5 นาทีแล้วลองใหม่ ถ้าพัก 3 รอบแล้วยังไม่ได้จะหยุด (มักเป็นเพราะ session หมด ให้ล็อกอินใหม่แล้วสั่งต่อ)</p>
+<p>&gt; เคยลองเร็ว 3 ตัวพร้อมกัน (~2 ฉบับต่อวินาที) ได้ราวชั่วโมงหนึ่งแล้ว Tisco หยุดส่ง PDF ชั่วคราว จึงกลับมาใช้ความเร็วนี้</p>
+<p><b>2. แจกเข้าคลัง (Distribute)</b></p>
+<p>บนแดชบอร์ด แท็บ Tisco:</p>
+<ul><li><b>Distribute to</b>: Individual stock (เลือกหุ้นเอง), <b>Holdlist (ค่าเริ่มต้น)</b>, Watchlist, All-list เอา blacklist ออกทุกครั้ง</li><li><b>After download</b>: <b>Ask (ค่าเริ่มต้น)</b> = รอกด Distribute เอง · <b>Auto</b> = ตัวรับไฟล์แจกให้เองทุก 50 ฉบับใหม่ และตอนจบรอบโหลด</li><li><b>Dry run</b>: แสดงสิ่งที่จะทำ ไม่เขียนไม่ย้าย</li><li><b>Distribute</b>: แจก PDF ของหุ้นในรายชื่อเข้า <code>references\</code> แล้วย้าย PDF ทุกฉบับที่ยังอยู่ใน inbox ไปที่ G:</li></ul>
+<p>บนบรรทัดคำสั่ง (ในโฟลเดอร์ <code>D:\.AI\mydata_bot</code>):</p>
+<pre><code>python -X utf8 scripts\fetch_broker.py --step tisco export                          # ใช้รายชื่อที่เลือกไว้ (holdlist)
+python -X utf8 scripts\fetch_broker.py --step tisco export --tisco-scope watchlist  # หรือ alllist
+python -X utf8 scripts\fetch_broker.py --step tisco export --ticker BH CPALL        # หุ้นที่ระบุ
+python -X utf8 scripts\fetch_broker.py --step tisco --dry-run</code></pre>
+<p>ถ้าขยายรายชื่อภายหลัง (เช่นจาก holdlist เป็น all-list) ฉบับที่ย้ายไป G: แล้วจะถูกแจกเข้าคลังจาก G: ได้เลย ไม่ต้องโหลดใหม่</p>
+<h2>วิธีป้องกันการโหลดซ้ำ (how to prevent duplication load)</h2>
+<ol><li><b>บันทึกทุกฉบับใน <code>data\tisco.db</code></b> ใช้ชื่อไฟล์ของ Tisco (<code>CORE…pdf</code>) เป็นกุญแจหลัก ก่อนเริ่มโหลด สคริปต์ขอรายชื่อที่โหลดแล้วจากตัวรับไฟล์ (<code>GET /seen</code>) แล้วข้ามทั้งหมด จึงเริ่มต่อจากที่ค้างได้ทุกครั้ง</li><li><b>ตัวรับไฟล์ตรวจซ้ำอีกชั้น</b> ถ้าชื่อไฟล์มีใน <code>tisco.db</code> แล้วจะตอบ <code>seen</code> และไม่เขียนไฟล์ เขียนแบบสร้างใหม่เท่านั้น ไม่เขียนทับ</li><li><b>ตอนแจกเข้าคลัง</b> <code>publish()</code> ข้ามฉบับที่มีอยู่แล้ว ทั้งไฟล์ที่ไบต์เหมือนกัน (sha256 ใน <code>registry.db</code>) และเนื้อหาเหมือนกันแม้ได้มาจากโบรกเกอร์อื่นหรืออีเมล (<code>text_sig</code> ใน <code>broker_research.db</code>) ตัวอย่าง: PR9 3 ฉบับตรงกับฉบับที่มีจาก KSS อยู่แล้ว จึงไม่คัดลอกซ้ำ</li><li><b>ฉบับที่จัดการแล้ว</b> ได้ <code>filed=1</code> ใน <code>tisco.db</code> และบันทึกลิงก์ใน <code>registry.db</code> จึงไม่ถูกแจกซ้ำ</li><li><b>การย้ายไป G:</b> คัดลอก → ตรวจ sha256 → ลบสำเนาใน inbox ถ้าที่ G: มีไฟล์ชื่อเดียวกันแต่เนื้อไม่ตรงจะหยุด ไม่เขียนทับ</li></ol>
+<h2>ข้อควรรู้</h2>
+<ul><li><b>บทวิเคราะห์โบรกเกอร์เป็นแหล่งชั้นสอง</b> ใช้เป็นบริบทและตรวจไขว้ ไม่ใช้เรตติ้งหรือราคาเป้าในคลัง (ตัดออกจากชื่อไฟล์ และการ์ดระบุไว้)</li><li>ไฟล์ที่ Tisco ตอบ 404 (ไม่มีบนเว็บ) จะถูกข้าม เช่น <code>CORE24040024.pdf</code></li><li>ถ้าไฟล์ใน inbox ถูกเปิดค้างอยู่ (เช่นในโปรแกรมอ่าน PDF) จะย้ายไม่ได้ ปิดไฟล์แล้วกด Distribute อีกครั้ง</li><li>กฎพื้นที่เขียนใน <code>AGENTS.md</code> มีข้อยกเว้นสำหรับ Tisco (อนุมัติ 21 พ.ย. 2569 ชั่วคราว): เขียน inbox และ archive ได้ และย้ายจาก inbox ไป archive ได้</li><li>ที่อยู่ inbox และ archive อยู่ใน <code>config\config.json</code> คีย์ <code>tisco_inbox_dir</code> และ <code>tisco_archive_dir</code></li><li>ขนาดรวมทั้งชุดราว 3–4 GB</li></ul>
+<ul><li>ชื่อไฟล์ Tisco รุ่นเก่ามีเว้นวรรค (เช่น <code>CPN 191111.pdf</code>) ตัวรับไฟล์รับได้ ชื่อในเครื่องแทนเว้นวรรคด้วย <code>_</code> ส่วนใน <code>tisco.db</code> เก็บชื่อเดิมของ Tisco</li><li>บางฉบับ Tisco ลงปีผิดเป็น 14xx (แปลง พ.ศ. ซ้ำสองครั้ง เช่น <code>07/10/1482</code>) ให้บวก 543 ได้ปี ค.ศ. ที่ถูก ตรงกับเลขในชื่อไฟล์ (<code>CORE2510…</code> = ต.ค. 2025)</li></ul>
+<h2>สถานะ ณ 21 พ.ย. 2569</h2>
+<ul><li>โหลดครบ <b>9,099 จาก 9,100 ฉบับ</b> (26 พ.ย. 2561 – 20 พ.ย. 2569) ขาดฉบับเดียวคือ <code>CORE24040024.pdf</code> ซึ่ง Tisco ตอบ 404</li><li>inbox 8,550 ฉบับ (~4.3 GB) · archive บน G: 549 ฉบับ</li><li>แจกเข้าคลังแล้ว 84 ฉบับ ของหุ้น 20 ตัว ที่เหลือรอกด Distribute</li></ul></article></main></body></html>

@@ -1,0 +1,5 @@
+.env
+logs/
+data/
+_nlm_staged/
+__pycache__/

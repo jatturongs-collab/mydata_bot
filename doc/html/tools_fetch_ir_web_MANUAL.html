@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools → Fetch_IR_web</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>คู่มือ: Tools → Fetch_IR_web (fetch_ir_web.py) — เอกสารจากหน้า IR ของบริษัท</h1>
+<p>แดชบอร์ด: หน้า <b>Fetch → แท็บ Tools → Fetch_IR_web</b> · โค้ด <code>scripts\fetch_ir_web.py</code></p>
+<h2>ทำอะไร</h2>
+<p>อ่านตารางเอกสารบนหน้าเว็บนักลงทุนสัมพันธ์ (IR) ของบริษัท ทั้งหน้าไทยและอังกฤษ ดาวน์โหลด PDF ทุกไฟล์ลงที่พักไฟล์ เทียบไบต์กับคลัง<br>แล้วคัดลอกเฉพาะไฟล์ใหม่เข้าคลัง ทำสองขั้นเหมือน Migration: <b>Dry run</b> แล้ว <b>Apply</b></p>
+<h2>เอาข้อมูลจากไหน</h2>
+<ul><li>URL หน้า IR ที่เจ้าของใส่เอง (เช่น หน้า Presentations and webcast) หนึ่งหุ้นใส่ได้หลาย URL</li><li>URL ที่บันทึกไว้อยู่ใน <code>data\ir_web\sites.json</code> (ปุ่ม Save URLs) เจ้าของเป็นคนดูแลรายการนี้</li><li>อ่านทุกแถว <code>&lt;tr&gt;</code> ที่มีวันที่ + ลิงก์ PDF · หน้าที่ไม่มีตาราง ใช้ทุกลิงก์ PDF กับวันที่ใกล้ที่สุดก่อนหน้า</li><li>วันที่ <code>16/11/2569</code> → <code>2026-11-16</code> · ถ้าไม่มีวันที่ ใช้โฟลเดอร์ <code>/uploads/YYYY/MM/</code> ของเว็บ (บันทึกว่า &quot;date from url&quot;)</li></ul>
+<h2>ไฟล์ที่ได้</h2>
+<ul><li><b>คลัง</b> <code>D:\data_lake\TH\&lt;T&gt;\transcripts\YYYY-MM-DD_IR_&lt;ชื่อ&gt;.pdf</code> + <code>.txt</code> คู่ (มีเลขหน้า) เอกสาร AGM (หนังสือเชิญ / รายงานการประชุม) เป็น <code>YYYY-MM-DD_AGM_&lt;ชื่อ&gt;.pdf</code> (โฟลเดอร์ transcripts ตั้งแต่ 20 พ.ย. 2569)</li><li><b>ที่พักไฟล์</b> <code>data\ir_web\&lt;T&gt;\cache\</code> (ไม่ใช่คลัง)</li><li><b>แผน</b> <code>data\ir_web\&lt;T&gt;\plan.csv</code>: สถานะต่อไฟล์ NEW / DUP_LAKE (มีในคลังแล้ว) / DUP_RUN (ซ้ำในรอบนี้) / NEEDS_DATE / FAILED</li><li><b>รายการเต็ม</b> <code>data\ir_web\&lt;T&gt;\index.csv</code>: วันที่ ชื่อไทย + อังกฤษ หมวด ลิงก์ webcast</li></ul>
+<h2>ทำเสร็จแล้วดูได้อย่างไร</h2>
+<ul><li>แท็บแสดงจำนวนตามสถานะและ log · เปิด <code>data\ir_web\&lt;T&gt;\plan.csv</code> ก่อน Apply</li><li>หลัง Apply: <code>&lt;T&gt;\MANIFEST.md</code>, การ์ด Readiness</li><li>เอกสาร IR ถูกแพ็กเข้า NotebookLM: ครั้งแรกรวมเป็นแหล่งเดียว <code>&lt;T&gt;_IR_&lt;ปี&gt;-&lt;ปี&gt;.txt</code> (ไม่เกิน 500K คำ) ครั้งต่อไปเพิ่ม <code>&lt;T&gt;_IR_update_&lt;วันที่&gt;.txt</code></li></ul>
+<h2>วิธีรัน</h2>
+<p><b>บนแดชบอร์ด</b>: พิมพ์ <b>Ticker</b> → ใส่ / เลือก URL (Save URLs) → <b>Mode</b> Dry run → Start dry run → อ่านผล → <b>Apply</b> →<br>เปิด <b>I reviewed the dry run</b> → Start apply</p>
+<p><b>บนบรรทัดคำสั่ง</b></p>
+<pre><code>python -X utf8 scripts\fetch_ir_web.py TASCO --url https://www.tipcoasphalt.com/presentations-and-webcast/ --url &quot;https://...?lang=en&quot;
+python -X utf8 scripts\fetch_ir_web.py TASCO            # dry run ด้วย URL ที่บันทึกไว้
+python -X utf8 scripts\fetch_ir_web.py TASCO --apply    # คัดลอกแถว NEW ของ dry run ล่าสุดเข้าคลัง</code></pre>
+<h2>วิธีป้องกันการโหลดซ้ำ (how to prevent duplication load)</h2>
+<ul><li>Dry run แฮชทุก PDF แล้วเทียบกับคลัง: ไบต์ตรงกัน = DUP_LAKE ไม่คัดลอก</li><li>PDF เดียวกันบนหน้าไทยและอังกฤษ (หรือสองแถว) = <b>ไฟล์เดียว</b> ชื่อทุกภาษาเก็บใน index.csv</li><li>Apply คัดลอกเฉพาะแถว NEW และลงทะเบียน sha ใน registry · ไม่เขียนทับ ไม่ลบ</li><li>ดาวน์โหลดสุภาพ: User-Agent จริง เว้นระยะทุกคำขอ ไม่เกิน 8 เธรด</li></ul>
+<h2>ข้อควรรู้</h2>
+<ul><li>เอกสาร IR เป็นคำพูดของบริษัท (management claims) ตรวจตัวเลขกับงบเสมอ</li><li>URL ต่อหุ้นเจ้าของเป็นคนเลือก อย่าเปลี่ยนเองโดยไม่ได้ถาม</li></ul></article></main></body></html>

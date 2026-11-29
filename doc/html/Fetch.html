@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fetch — สรุป</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>Fetch — สรุปการดึงข้อมูลเข้าคลัง (mydata_bot)</h1>
+<p>คลังข้อมูลอยู่ที่ <code>D:\data_lake\TH\&lt;TICKER&gt;\</code> แบ่งสามโฟลเดอร์:</p>
+<table><thead><tr><th>โฟลเดอร์</th><th>เก็บอะไร</th><th>เข้า NotebookLM</th></tr></thead><tbody><tr><td><code>filings\</code></td><td>FS, MD&amp;A, One Report (เอกสารที่บริษัทยื่นทางการ)</td><td>✓</td></tr><tr><td><code>transcripts\</code></td><td>Oppday, JUMP+, IR, AGM, webcast ที่ผู้บริหารพูด (คำพูดของบริษัท)</td><td>✓</td></tr><tr><td><code>references\</code></td><td>โบรกเกอร์, ThaiVI, ข่าว, guru, CV, Myself, factsheet (ความเห็น)</td><td>✗</td></tr></tbody></table>
+<h2>คู่มือแต่ละฟังก์ชัน (หน้า Fetch ในแดชบอร์ด)</h2>
+<table><thead><tr><th>แท็บ</th><th>คู่มือ</th><th>ใช้ทำอะไร</th></tr></thead><tbody><tr><td>fetch_set → fetch_set</td><td><a href="fetch_set_MANUAL.html">fetch_set_MANUAL.md</a></td><td>ดึงงบ / MD&amp;A / One Report / Oppday / JUMP+ / factsheet ตามโหมด</td></tr><tr><td>fetch_set → fetch_update</td><td><a href="fetch_update_MANUAL.html">fetch_update_MANUAL.md</a></td><td>ไตรมาสใหม่ หลายหุ้นพร้อมกัน เลือกส่วนด้วย case</td></tr><tr><td>fetch_set → fetch_sync</td><td><a href="fetch_sync_MANUAL.html">fetch_sync_MANUAL.md</a></td><td>ตรวจก่อนว่าขาดอะไร แล้วดึงเฉพาะที่ขาด (แทน Quick update)</td></tr><tr><td>fetch_thaivi</td><td><a href="fetch_thaivi_MANUAL.html">fetch_thaivi_MANUAL.md</a></td><td>กระทู้ ThaiVI ร้อยคนร้อยหุ้น</td></tr><tr><td>fetch_broker → fetch_broker</td><td><a href="fetch_broker_MANUAL.html">fetch_broker_MANUAL.md</a></td><td>บทวิเคราะห์โบรกเกอร์ อีเมล Settrade พอร์ทัล อุตสาหกรรม</td></tr><tr><td>fetch_broker → Tisco</td><td><a href="Tisco_broker_fetch.html">Tisco_broker_fetch.md</a></td><td>บทวิเคราะห์ บล.ทิสโก้ (ต้องล็อกอิน)</td></tr><tr><td>new stock</td><td><a href="new_stock_MANUAL.html">new_stock_MANUAL.md</a></td><td>หุ้นใหม่ ครบทุกอย่างในครั้งเดียว</td></tr><tr><td>Tools → Migration Raw</td><td><a href="tools_migration_MANUAL.html">tools_migration_MANUAL.md</a></td><td>ย้ายไฟล์เก่าจาก Thstock</td></tr><tr><td>Tools → Fetch_IR_web</td><td><a href="tools_fetch_ir_web_MANUAL.html">tools_fetch_ir_web_MANUAL.md</a></td><td>เอกสารจากหน้า IR ของบริษัท</td></tr><tr><td>Tools → Fetch_Web</td><td><a href="tools_fetch_web_MANUAL.html">tools_fetch_web_MANUAL.md</a></td><td>รายงานจากหน้าเว็บรวมบทความ</td></tr><tr><td>Tools → OCR</td><td><a href="ocr_lake_MANUAL.html">ocr_lake_MANUAL.md</a></td><td>ทำ <code>.txt</code> ให้ PDF / รูปที่ยังไม่มี</td></tr></tbody></table>
+<p>อื่น ๆ: <a href="readiness_MANUAL.html">readiness_MANUAL.md</a> (ไฟสถานะ, NotebookLM update) ·<br>หน้า <b>Add material</b> รับของที่ได้มาเอง (Myself, CV, guru, IR, รูปจาก Snipping Tool)</p>
+<h2>คำศัพท์: card, index, pack, build</h2>
+<table><thead><tr><th>คำ</th><th>คืออะไร</th><th>ใครทำ / อยู่ที่ไหน</th></tr></thead><tbody><tr><td><b>card</b></td><td>ไฟล์สรุปสั้น <code>*.card.md</code> ข้างเอกสารหนึ่งไฟล์ ให้ agent อ่านแทน PDF ทั้งฉบับ</td><td>Add material (ข้อมูลพื้นฐาน + &quot;why it matters&quot;), broker_card (เรตติ้ง ราคาเป้า สรุปหน้าแรก)</td></tr><tr><td><b>index</b></td><td>สารบัญของทุกไฟล์ในคลัง: ชนิด งวด มี <code>.txt</code> ไหม ซ้ำไหม</td><td><code>D:\data_lake\INDEX.csv</code> (ทั้งคลัง) + <code>&lt;T&gt;\MANIFEST.md</code> (คนอ่าน) + <code>manifest.json</code> (โปรแกรมอ่าน)</td></tr><tr><td><b>build</b></td><td>สร้าง index ใหม่จากไฟล์บนดิสก์ (<code>rebuild_index</code>) ไม่ใช่ขั้นแยก ทำอัตโนมัติหลังทุกการดึง / เพิ่มไฟล์</td><td>ปุ่ม <b>Rebuild index</b> บนการ์ด Readiness ถ้าต้องการเอง</td></tr><tr><td><b>pack</b></td><td>รวม <code>filings\</code> + <code>transcripts\</code> เป็นไฟล์ข้อความขนาดพอดี NotebookLM มี <code>[SOURCE: ไฟล์ \| Page N]</code> ให้อ้างหน้าได้ ครั้งต่อไปเพิ่มเฉพาะงวดใหม่ (delta)</td><td><code>nlm_packer</code> → <code>&lt;T&gt;\_nlm_staged\</code></td></tr><tr><td><b>sync</b></td><td>อัปโหลดไฟล์ที่ pack แล้วขึ้น NotebookLM และตรวจว่าเข้าแล้ว (pack + sync = <code>nlm_update</code>)</td><td>ปุ่ม <b>Update NotebookLM</b></td></tr></tbody></table>
+<p>ลำดับที่ agent อ่านหุ้นหนึ่งตัว (ถูกไปแพง): <code>MANIFEST.md</code> → <code>*.card.md</code> → <code>.txt</code> → PDF ต้นฉบับ</p>
+<h2>กรณีที่ใช้บ่อย</h2>
+<table><thead><tr><th>สถานการณ์</th><th>แนะนำ</th><th>ทางเลือก</th></tr></thead><tbody><tr><td><b>หุ้นใหม่</b> (คลังยังไม่มี หรือมีแต่ยังไม่มีงบ)</td><td><b>new stock</b> — ครบทุกอย่าง + เพิ่มเข้า watchlist / holdlist</td><td>fetch_set โหมด <b>Full history</b> (เฉพาะงบ / Oppday ไม่รวม ThaiVI / โบรกเกอร์)</td></tr><tr><td><b>FS / MD&amp;A ไตรมาสใหม่</b> (หลายหุ้น ช่วงประกาศงบ)</td><td><b>fetch_update</b> case 1 (หรือ 3 ถ้าช่วง One Report ออก) งวด Latest</td><td>fetch_set โหมด <b>Quarter</b></td></tr><tr><td><b>FS / MD&amp;A หุ้นเดียว</b> อยากรู้ก่อนว่าขาดอะไร</td><td><b>fetch_sync</b> — ไฟแดงบอกว่าขาด ติ๊กดึงเฉพาะที่ขาด</td><td>fetch_update หุ้นเดียว</td></tr><tr><td><b>Oppday ใหม่</b> (ประกาศหลังงบ ~2–4 สัปดาห์)</td><td><b>fetch_update</b> case 4 (Oppday อย่างเดียว)</td><td>fetch_set Quarter + Also fetch <b>Transcripts</b></td></tr><tr><td><b>JUMP+</b></td><td>fetch_set Quarter + Also fetch <b>JUMP+</b></td><td>fetch_set Full history</td></tr><tr><td><b>ThaiVI / โบรกเกอร์ ประจำสัปดาห์</b></td><td>fetch_thaivi (Holdlist) · fetch_broker (consensus pack export)</td><td>fetch_sync ติ๊ก ThaiVI / Broker</td></tr><tr><td><b>ของที่ได้มาเอง</b> (IR ตอบคำถาม, guru, CV, รูป)</td><td>หน้า <b>Add material</b></td><td>—</td></tr></tbody></table>
+<p>กำหนดส่งงบ: ไตรมาส 1–3 ภายใน 45 วันหลังสิ้นไตรมาส · ไตรมาส 4 / งบปี 60 วัน · One Report ภายใน 90 วันหลังสิ้นปี (ราว 31 มี.ค.)<br>กดก่อนครบกำหนดมักได้ NO_NEW</p>
+<h2>เมื่อไรต้องอัปโหลดเข้า NotebookLM</h2>
+<p>NotebookLM รับเฉพาะ <b>filings + transcripts</b> (references ไม่เข้า) ต้อง Update NotebookLM เมื่อมีไฟล์ใหม่ในสองโฟลเดอร์นี้:</p>
+<ol><li><b>หุ้นใหม่ครั้งแรก</b> — pack ทั้งหมดเป็นชุดแรก (new stock ตั้ง NotebookLM = Auto ได้)</li><li><b>งบ / MD&amp;A ไตรมาสใหม่</b> — เพิ่มแหล่ง <code>&lt;T&gt;_FS_&lt;งวด&gt;.txt</code>, <code>&lt;T&gt;_MDA_&lt;งวด&gt;.txt</code></li><li><b>Oppday ใหม่</b> (slides / transcript) — <code>&lt;T&gt;_Oppday_&lt;งวด&gt;.txt</code></li><li><b>One Report ปีใหม่</b></li><li><b>JUMP+, AGM, webcast ที่ผู้บริหารพูด</b> (Add material → Video + Company management is speaking)</li><li><b>IR</b> — ครั้งแรกรวมทุกไฟล์เป็นแหล่งเดียว <code>&lt;T&gt;_IR_&lt;ปี&gt;-&lt;ปี&gt;.txt</code> (ไม่เกิน 500K คำ) ครั้งต่อไป <code>&lt;T&gt;_IR_update_&lt;วันที่&gt;.txt</code></li></ol>
+<p><b>ไม่ต้อง</b> อัปโหลด: บทวิเคราะห์โบรกเกอร์, ThaiVI, ข่าว, guru, CV, Myself, factsheet</p>
+<p>วิธีรู้ว่าต้องอัปโหลด: ไฟ <code>nlm_pack</code> / <code>nlm_book</code> เป็น 🟡 บนการ์ด Readiness หรือแถว NotebookLM ในแท็บ fetch_sync<br>วิธีอัปโหลด: ปุ่ม <b>Update NotebookLM</b> · หรือเลือก NotebookLM = <b>Auto / Upload</b> ตอนดึง ·<br>หรือ <code>python -X utf8 scripts\nlm_update.py &lt;T&gt; --apply</code></p>
+<p>ข้อจำกัด: สมุดหนึ่งเล่มรับได้ <b>50 แหล่ง</b> · แหล่งละไม่เกิน <b>500K คำ</b> · ระบบไม่ลบแหล่งเดิมเอง ถ้าเต็มจะหยุดถามเจ้าของ<br>(เปลี่ยนชื่อสมุดเก่า แล้วให้สร้างเล่มใหม่ — แบบที่ทำกับ TASCO)</p>
+<h2>กติกากลาง</h2>
+<ul><li>คลังเป็นแบบ <b>เพิ่มอย่างเดียว</b>: ไม่เขียนทับ ไม่ลบ ชื่อชนแต่เนื้อหาต่างได้ <code>_v2</code></li><li>ชื่อไฟล์ทุกไฟล์มาจาก <code>make_name()</code> ใน <code>scripts\naming.py</code>: <code>YYYY-MM-DD_&lt;TYPE&gt;_&lt;PERIOD&gt;[_subtype][_vN].&lt;ext&gt;</code></li><li>ทุกการทำงานบันทึกหนึ่งบรรทัดใน <code>logs\activity_audit.jsonl</code></li><li>ดึงอย่างสุภาพ: เว้นระยะ User-Agent จริง ไม่หลบบอต ถ้าเว็บปฏิเสธหรือขอ CAPTCHA สคริปต์จะหยุด</li></ul></article></main></body></html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fetch_update</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>คู่มือ: fetch_update.py — อัปเดตรายไตรมาสของหุ้นที่มีอยู่แล้ว (หลายตัวพร้อมกัน)</h1>
+<p>แดชบอร์ด: หน้า <b>Fetch → แท็บ fetch_set → แท็บย่อย fetch_update</b> · โค้ด <code>scripts\fetch_update.py</code></p>
+<h2>ทำอะไร</h2>
+<p>เมื่องบไตรมาสใหม่ออก ใช้ดึง <b>เฉพาะงวดนั้น</b> ให้หุ้นที่อยู่ในคลังแล้ว โดยเลือกส่วนที่ต้องการด้วย <b>Update case</b> ข้างในเรียก<br><code>fetch_set --period</code> ทีละหุ้น แล้วบอกผลต่อหุ้นว่าได้ไฟล์ใหม่หรือ SET ยังไม่ประกาศ</p>
+<table><thead><tr><th>case</th><th>FS / MD&amp;A</th><th>Oppday + transcript</th><th>One Report</th></tr></thead><tbody><tr><td>1 (ค่าเริ่มต้น)</td><td>✓</td><td></td><td></td></tr><tr><td>2</td><td>✓</td><td>✓</td><td></td></tr><tr><td>3</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>4</td><td></td><td>✓</td><td></td></tr><tr><td>5</td><td></td><td>✓</td><td>✓</td></tr><tr><td>6</td><td></td><td></td><td>✓</td></tr><tr><td>7</td><td>เลือกเอง <code>--parts fs,oppday,report</code></td><td></td><td></td></tr></tbody></table>
+<p><code>fs</code> = งบ ก.ล.ต. + FS2 (+ FS3 ถ้า Q4) + MD&amp;A · SET factsheet, Jitta และ JUMP+ ข้ามเสมอ</p>
+<p>หุ้นเดียวที่อยากรู้ก่อนว่าขาดอะไร ใช้ <b>fetch_sync</b> (แท็บข้างกัน) จะสะดวกกว่า</p>
+<h2>เอาข้อมูลจากไหน</h2>
+<p>เหมือน fetch_set: ก.ล.ต. iDisc (งบ), ข่าว SET (MD&amp;A, FS2, FS3), SET (One Report, Oppday slides), YouTube (Oppday transcript)</p>
+<h2>ไฟล์ที่ได้</h2>
+<ul><li><b>คลังข้อมูล</b>: ไฟล์ใหม่ใน <code>D:\data_lake\TH\&lt;T&gt;\filings\</code> และ <code>transcripts\</code> (ชื่อมาตรฐานเดียวกับ fetch_set) พร้อม <code>.txt</code> คู่</li><li><b>log</b>: <code>logs\fetch_update_runs\fetch_update_&lt;เวลา&gt;.log</code></li><li><b>สรุปรอบ</b>: <code>logs\fetch_update_runs\summary_&lt;เวลา&gt;.csv</code> หนึ่งแถวต่อหุ้น: สถานะ, ไฟล์ใหม่แยกตามชนิด, ข้อความ error เต็ม, สถานะ NotebookLM</li><li><b>บันทึกการทำงาน</b>: <code>logs\activity_audit.jsonl</code> หนึ่งบรรทัดต่อหุ้น (<code>fetch_update</code>) และหนึ่งบรรทัดต่อรอบ (<code>fetch_update_run</code>)</li></ul>
+<h2>ทำเสร็จแล้วดูได้อย่างไร</h2>
+<p>สถานะต่อหุ้นในตารางสรุปบนแดชบอร์ด (และในไฟล์ summary):</p>
+<table><thead><tr><th>สถานะ</th><th>ความหมาย</th></tr></thead><tbody><tr><td><b>SUCCESS</b></td><td>ได้ไฟล์ใหม่ ไม่มี error</td></tr><tr><td><b>NO_NEW</b></td><td>SET ยังไม่ประกาศ ไม่มีอะไรใหม่ (ลองใหม่ภายหลัง)</td></tr><tr><td><b>PARTIAL</b></td><td>บางขั้นพิมพ์ error (<code>❌</code>, <code>ล้มเหลว</code>, คำเตือน NotebookLM)</td></tr><tr><td><b>FAILED</b></td><td>fetch_set ล้มหรือมีรอบอื่นทำงานอยู่</td></tr><tr><td><b>REFUSED</b></td><td>อยู่ใน blacklist หรือยังไม่มีโฟลเดอร์ในคลัง → ใช้ new stock</td></tr></tbody></table>
+<p>จากนั้นมี <b>การ์ด Readiness</b> ให้ดูไฟของแต่ละหุ้นและปุ่ม Update NotebookLM</p>
+<h2>วิธีรัน</h2>
+<p><b>บนแดชบอร์ด</b>: เลือกหุ้น (หลายตัวได้) → งวด (<b>Latest</b> หรือปี + ไตรมาส) → <b>Update case</b> → NotebookLM <b>Auto</b> / Ask →<br>Start · <b>Stop after current stock</b> หยุดหลังหุ้นตัวปัจจุบัน</p>
+<p><b>บนบรรทัดคำสั่ง</b></p>
+<pre><code>python -X utf8 scripts\fetch_update.py VIH,BCH --period latest --case 2 --nlm auto
+python -X utf8 scripts\fetch_update.py VIH --period 2569Q3 --case 7 --parts fs,report --nlm ask
+python -X utf8 scripts\fetch_update.py --stop</code></pre>
+<ul><li>NotebookLM <b>Auto</b> (ค่าเริ่มต้น) = ไฟล์ใหม่ถูกแพ็กเป็นแหล่งเพิ่ม (delta) แล้วอัปโหลดเลย · <b>Ask</b> = การ์ด Readiness ขึ้น 🟡 แล้วกด Update NotebookLM เอง</li></ul>
+<h2>วิธีป้องกันการโหลดซ้ำ (how to prevent duplication load)</h2>
+<ul><li>ดึง <b>เฉพาะงวดที่เลือก</b> และเฉพาะส่วนตาม case จึงไม่ดึงประวัติทั้งหมดซ้ำ</li><li>ขั้นเข้าคลังของ fetch_set คัดลอกเฉพาะไฟล์ที่ยังไม่มี (ตรวจ sha256) ไม่เขียนทับ ถ้ายังไม่ประกาศ ได้สถานะ NO_NEW ไม่มีไฟล์ซ้ำ</li><li>NotebookLM delta แพ็กเฉพาะไฟล์ที่ยังไม่อยู่ใน <code>_nlm_staged\manifest.json</code> ไม่อัปโหลดแหล่งเดิมซ้ำ</li><li>รันได้ทีละรอบ (<code>data\fetch_update\run.lock</code>) และไม่เริ่มขณะที่ fetch_set ทำงาน</li></ul>
+<h2>ข้อควรรู้</h2>
+<ul><li>กำหนดส่งงบ: ไตรมาส 1–3 ภายใน 45 วันหลังสิ้นไตรมาส, ไตรมาส 4 / งบปี ภายใน 60 วัน ถ้ากดก่อนครบกำหนด มักได้ NO_NEW</li><li>บริษัทที่ไม่ได้ทำ Oppday ส่วน Oppday จะว่างเสมอ เป็นเรื่องปกติ</li></ul></article></main></body></html>

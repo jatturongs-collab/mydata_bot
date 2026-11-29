@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mydata_bot Manual</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><h1>mydata_bot — Manual</h1>
+<p>คู่มือการดึงข้อมูลเข้าคลัง <code>D:\data_lake</code> เริ่มจาก <b>Fetch — สรุป</b></p>
+<ul class="docs"><li><a href="html/Fetch.html">Fetch — สรุป</a><span>ภาพรวม คำศัพท์ card / index / pack / build กรณีที่ใช้บ่อย และเมื่อไรต้องอัปโหลด NotebookLM</span></li>
+<li><a href="html/fetch_set_MANUAL.html">fetch_set</a><span>งบ MD&amp;A One Report Oppday JUMP+ factsheet จาก SET / ก.ล.ต.</span></li>
+<li><a href="html/fetch_update_MANUAL.html">fetch_update</a><span>ไตรมาสใหม่ หลายหุ้นพร้อมกัน เลือกส่วนด้วย case</span></li>
+<li><a href="html/fetch_sync_MANUAL.html">fetch_sync</a><span>ตรวจว่าขาดอะไร แล้วดึงเฉพาะที่ขาด</span></li>
+<li><a href="html/daily_run_MANUAL.html">daily_run + News status</a><span>ดึงอัตโนมัติ 09:00 / 18:00 และหน้าดูของใหม่รายหุ้น</span></li>
+<li><a href="html/fetch_thaivi_MANUAL.html">fetch_thaivi</a><span>กระทู้ ThaiVI ร้อยคนร้อยหุ้น</span></li>
+<li><a href="html/fetch_broker_MANUAL.html">fetch_broker</a><span>บทวิเคราะห์โบรกเกอร์ อีเมล Settrade พอร์ทัล อุตสาหกรรม</span></li>
+<li><a href="html/Tisco_broker_fetch.html">fetch_broker → Tisco</a><span>บทวิเคราะห์ บล.ทิสโก้ (ต้องล็อกอิน)</span></li>
+<li><a href="html/new_stock_MANUAL.html">new stock</a><span>หุ้นใหม่ครบทุกอย่างในครั้งเดียว</span></li>
+<li><a href="html/tools_migration_MANUAL.html">Tools → Migration Raw</a><span>ย้ายไฟล์เก่าจาก Thstock</span></li>
+<li><a href="html/tools_fetch_ir_web_MANUAL.html">Tools → Fetch_IR_web</a><span>เอกสารจากหน้า IR ของบริษัท</span></li>
+<li><a href="html/tools_fetch_web_MANUAL.html">Tools → Fetch_Web</a><span>รายงานจากหน้าเว็บรวมบทความ</span></li>
+<li><a href="html/ocr_lake_MANUAL.html">Tools → OCR</a><span>ทำ .txt ให้ PDF / รูปที่ยังไม่มี</span></li>
+<li><a href="html/readiness_MANUAL.html">Readiness</a><span>ไฟสถานะ NotebookLM update new stock (CLI)</span></li>
+<li><a href="html/dashboard_troubleshoot_MANUAL.html">Dashboard — เปิดไม่ขึ้น</a><span>ตรวจ task MyDataDashboard port 8888 อ่าน error แล้วเริ่มใหม่</span></li></ul>
+<footer>สร้างโดย scripts\build_docs.py · 2026-11-29 09:41</footer></main></body></html>

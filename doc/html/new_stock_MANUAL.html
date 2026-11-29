@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>new stock</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>คู่มือ: new_stock.py — เพิ่มหุ้นใหม่เข้าคลังในครั้งเดียว</h1>
+<p>แดชบอร์ด: หน้า <b>Fetch → แท็บ new stock</b> · โค้ด <code>scripts\new_stock.py</code></p>
+<h2>ทำอะไร</h2>
+<p>หุ้นที่คลังยังไม่มี (หรือมีแค่ ThaiVI / บทวิเคราะห์ แต่ยังไม่มีงบ) กดครั้งเดียวได้ครบทุกอย่าง ทีละขั้น:</p>
+<pre><code>1 fetch_set T (ประวัติเต็ม)      งบ FS, MD&amp;A, One Report, Oppday, transcript, JUMP+, factsheet
+2 fetch_thaivi T                 กระทู้ ThaiVI
+3 fetch_broker backfill consensus pack export   บทวิเคราะห์โบรกเกอร์
+4 rebuild_index T                INDEX.csv + MANIFEST.md
+5 NotebookLM                     auto = แพ็กและอัปโหลด · ask = ดูก่อน (dry run) · off = ข้าม
+6 readiness T                    ไฟสถานะ</code></pre>
+<p>ขั้นที่ล้มไม่หยุดขั้นถัดไป ขั้นที่สคริปต์นั้นกำลังรันอยู่ที่อื่นจะขึ้น BUSY แล้วทำขั้นต่อไป</p>
+<h2>เอาข้อมูลจากไหน</h2>
+<p>รวมแหล่งของทุกขั้น: SET / ก.ล.ต. iDisc / Jitta / YouTube (fetch_set), board.thaivi.org (fetch_thaivi),<br>Settrade + พอร์ทัลโบรกเกอร์ + Thstock (fetch_broker)</p>
+<h2>ไฟล์ที่ได้</h2>
+<ul><li><code>D:\data_lake\TH\&lt;T&gt;\filings\</code>, <code>transcripts\</code>, <code>references\</code> ครบตามแต่ละขั้น (ดูคู่มือของแต่ละขั้น)</li><li><code>&lt;T&gt;\MANIFEST.md</code>, <code>manifest.json</code>, <code>D:\data_lake\INDEX.csv</code></li><li>ถ้า NotebookLM = Auto: <code>&lt;T&gt;\_nlm_staged\</code> และสมุด NotebookLM ชื่อ <code>&lt;T&gt;</code></li><li>ถ้าเลือก <b>Add to list</b>: ชื่อหุ้นถูกเพิ่มใน <code>config\watchlist.txt</code> หรือ <code>holdlist.txt</code> (เก็บสำเนา <code>.bak</code> ก่อนแก้)</li><li>log: <code>logs\new_stock_runs\</code> · บันทึก: <code>logs\activity_audit.jsonl</code></li></ul>
+<h2>ทำเสร็จแล้วดูได้อย่างไร</h2>
+<ul><li>แผงบนแดชบอร์ดแสดงรายการขั้น ✅ / ❌ / ⏳ / ➖ ทีละขั้น และท้าย log</li><li>จบแล้วมี <b>การ์ด Readiness</b> (raw data, index, NotebookLM) พร้อมปุ่ม Rebuild index / Update NotebookLM</li><li>แท็บ <b>fetch_sync</b> เลือกหุ้นแล้วดูว่า FS, MD&amp;A, One Report ครบหรือยัง</li></ul>
+<h2>วิธีรัน</h2>
+<p><b>บนแดชบอร์ด</b>: พิมพ์ <b>Ticker</b> → <b>Add to list</b> (Watchlist / Holdlist / None) → <b>NotebookLM</b> (Off / Ask / Auto) →<br><b>Start new stock</b> · <b>Stop after current step</b></p>
+<p><b>บนบรรทัดคำสั่ง</b></p>
+<pre><code>python -X utf8 scripts\new_stock.py BH --list watchlist --nlm ask
+python -X utf8 scripts\new_stock.py BH --list none --nlm auto
+python -X utf8 scripts\new_stock.py --stop</code></pre>
+<h2>วิธีป้องกันการโหลดซ้ำ (how to prevent duplication load)</h2>
+<ul><li>แต่ละขั้นใช้กลไกกันซ้ำของตัวเอง: fetch_set คัดลอกเข้าคลังเฉพาะไฟล์ใหม่ (sha256), ThaiVI ไม่ดาวน์โหลดหน้าที่มีแล้ว, fetch_broker ข้ามไฟล์ที่ไบต์หรือข้อความซ้ำ, NotebookLM แพ็กเฉพาะไฟล์ใหม่</li><li>รันกับหุ้นที่มีอยู่แล้วได้ ไม่ทำให้คลังซ้ำหรือเสีย แต่เปลืองเวลา เพราะ fetch_set ประวัติเต็มดาวน์โหลดลงที่พักไฟล์ใหม่ทั้งหมด → หุ้นที่มีงบแล้วใช้ <b>fetch_sync</b> หรือ <b>fetch_update</b> แทน</li><li>รันได้ทีละรอบ (<code>data\new_stock\run.lock</code>) · หุ้นใน blacklist ถูกปฏิเสธ</li></ul>
+<h2>ข้อควรรู้</h2>
+<ul><li>หุ้นหนึ่งตัวใช้เวลาหลายสิบนาที (เบราว์เซอร์ + PDF จำนวนมาก + ThaiVI ครั้งแรก 1–3 นาที)</li><li>ณ 21 พ.ย. 2569 หุ้น 39 จาก 50 ตัวใน holdlist + watchlist ยังไม่มีงบในคลังเลย ตัวเหล่านี้ต้องใช้ new stock (เรื่องค้าง: วางแผนดึงย้อนหลัง)</li></ul></article></main></body></html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — เปิดไม่ขึ้น</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>Dashboard — เปิดไม่ขึ้น ตรวจอย่างไร</h1>
+<p>dashboard (Streamlit) เปิดที่ http://127.0.0.1:8888 เริ่มเองตอน logon ผ่าน Task Scheduler ชื่อ <b>MyDataDashboard</b><br>ใช้ <code>pythonw</code> (ไม่มีหน้าต่าง) จึง <b>มองไม่เห็น error</b> ถ้าเปิดไม่ขึ้นให้ไล่ตามขั้นข้างล่าง (PowerShell)</p>
+<h2>1. มีอะไรฟัง port 8888 อยู่ไหม</h2>
+<pre><code>Get-NetTCPConnection -LocalPort 8888 -State Listen -ErrorAction SilentlyContinue</code></pre>
+<p>ว่าง = dashboard ไม่ได้รัน → ไปขั้น 2 · มีแถว = server รันอยู่ ปัญหาอยู่ที่หน้าเว็บ → ไปขั้น 5</p>
+<h2>2. task รันล่าสุดเมื่อไร จบด้วยรหัสอะไร</h2>
+<pre><code>Get-ScheduledTaskInfo -TaskName MyDataDashboard | Select LastRunTime,LastTaskResult</code></pre>
+<table><thead><tr><th>LastTaskResult</th><th>ความหมาย</th></tr></thead><tbody><tr><td><code>267009</code></td><td>กำลังรันอยู่</td></tr><tr><td><code>0</code></td><td>จบปกติ (Streamlit ไม่ควรจบเอง — มีคนสั่งปิด)</td></tr><tr><td><code>1073807364</code> (0x40010004)</td><td>Windows ปิดจากภายนอก (sign out / shutdown / sleep / kill) <b>ไม่ใช่ app พัง</b> และ task จะไม่ restart เองจนกว่าจะ logon ใหม่</td></tr><tr><td><code>1</code> หรือเลขอื่น</td><td>python จบด้วย error → ไปขั้น 4 ดู error</td></tr></tbody></table>
+<h2>3. สั่งเริ่มใหม่</h2>
+<pre><code>Start-ScheduledTask -TaskName MyDataDashboard</code></pre>
+<p>รอ 10–15 วินาที แล้วเช็กว่าตอบไหม (<code>ok</code> = ใช้ได้):</p>
+<pre><code>(Invoke-WebRequest http://127.0.0.1:8888/_stcore/health -UseBasicParsing).Content</code></pre>
+<h2>4. ยังไม่ขึ้น — รันแบบเห็นหน้าต่าง</h2>
+<p>ใช้ <code>python</code> แทน <code>pythonw</code> เพื่อให้ error พิมพ์ออกมา (ปิดด้วย Ctrl+C):</p>
+<pre><code>cd D:\.AI\mydata_bot\dashboard; python -X utf8 -m streamlit run streamlit_app.py --server.port=8888 --server.address=127.0.0.1</code></pre>
+<table><thead><tr><th>อาการ</th><th>สาเหตุที่พบบ่อย</th><th>แก้</th></tr></thead><tbody><tr><td><code>Port 8888 is already in use</code></td><td>มีตัวเก่าค้าง</td><td>ดู PID ด้วยขั้น 1 (<code>OwningProcess</code>) แล้ว <code>Stop-Process -Id &lt;PID&gt;</code></td></tr><tr><td><code>No module named streamlit</code> / module อื่น</td><td>python คนละตัวกับที่ task ใช้</td><td><code>(Get-Command pythonw.exe).Source</code> เทียบกับ <code>python -c &quot;import sys; print(sys.executable)&quot;</code> แล้ว <code>pip install</code> ให้ตัวที่ถูก</td></tr><tr><td><code>ImportError</code> / <code>SyntaxError</code> ในไฟล์ dashboard</td><td>โค้ดเพิ่งแก้แล้วพัง</td><td>ดูชื่อไฟล์ + บรรทัดใน traceback</td></tr><tr><td>error เกี่ยวกับ <code>page_portfolio.py</code></td><td>หน้า Portfolio มาจาก <code>D:\.AI\my_project\portfolio-manager\dashboard\</code></td><td>แก้ที่ portfolio-manager ไม่ใช่ที่นี่</td></tr></tbody></table>
+<h2>5. server รันแต่หน้าเว็บมีกล่องแดง</h2>
+<p>ปัญหาอยู่ในโค้ดของหน้านั้น (server ไม่ล่ม หน้าอื่นยังใช้ได้) traceback เต็มดูในหน้าต่างจากขั้น 4</p>
+<h2>ตั้ง task ใหม่ (ถ้า task หาย)</h2>
+<pre><code>powershell -ExecutionPolicy Bypass -File D:\.AI\mydata_bot\dashboard\register_autostart.ps1</code></pre>
+<p>ลบ task: <code>Unregister-ScheduledTask -TaskName MyDataDashboard -Confirm:$false</code></p>
+<p>หมายเหตุ: Claude preview ใช้ port <b>8531</b> (<code>.claude\launch.json</code>) แยกจากตัวจริง 8888 รันพร้อมกันได้</p></article></main></body></html>

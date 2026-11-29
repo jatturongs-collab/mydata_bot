@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools → Migration Raw</title><style>
+:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; --accent:#cf222e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; } }
+:root[data-theme="dark"] { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#151b23; --link:#4493f8; --accent:#ff7b72; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+  font-family: "Sarabun", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+a { color: var(--link); }
+nav.top { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid var(--accent); padding-bottom: .3rem; }
+h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; margin: .8rem 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; vertical-align: top; text-align: left; }
+th { background: var(--code); }
+code, pre { background: var(--code); border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; }
+code { padding: .1em .35em; }
+pre { padding: 12px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+ul.docs { list-style: none; padding: 0; }
+ul.docs li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+ul.docs a { font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+ul.docs span { display: block; color: var(--muted); font-size: .92rem; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+</style></head>
+<body><main><nav class="top"><a href="../index.html">← Manual index</a></nav><article><h1>คู่มือ: Tools → Migration Raw (migrate_thstock.py) — ย้ายข้อมูลเก่าจาก Thstock เข้าคลัง</h1>
+<p>แดชบอร์ด: หน้า <b>Fetch → แท็บ Tools → Migration Raw</b> · โค้ด <code>scripts\migrate_thstock.py</code></p>
+<h2>ทำอะไร</h2>
+<p>คัดลอกไฟล์ของหุ้นจากที่เก็บเก่า <b>Thstock</b> เข้าคลัง <code>D:\data_lake\TH\&lt;T&gt;\</code> ตั้งชื่อใหม่ตามมาตรฐาน แยกเข้า<br>filings / transcripts / references ทำสองขั้นเสมอ: <b>Dry run</b> (วางแผน ไม่แตะคลัง) แล้ว <b>Apply</b> (คัดลอกจริง)</p>
+<h2>เอาข้อมูลจากไหน</h2>
+<ul><li><code>G:\My Drive\00_AI_Project\Thstock\&lt;T&gt;\</code> (ค่า <code>thstock_dir</code> ใน <code>config\config.json</code>) ไฟล์ที่ fetch_set รุ่นเก่าเคยโหลดไว้</li><li><code>.md</code> เดิมของ fetch_set (ซ่อมภาษาไทยแล้ว มีเลขหน้า) ใช้เป็น <code>.txt</code> คู่ของ PDF</li><li><code>config\date_overrides.csv</code> ใช้กำหนดวันที่ / งวดเองให้ไฟล์ที่ชื่อบอกไม่ได้</li></ul>
+<h2>ไฟล์ที่ได้</h2>
+<ul><li><b>คลัง</b> <code>D:\data_lake\TH\&lt;T&gt;\{filings,transcripts,references}\</code> ชื่อมาตรฐาน + <code>.txt</code> คู่</li><li><b>PDF storage</b><ul><li><b>Copy</b> (ค่าเริ่มต้นบนแดชบอร์ด): คัดลอก PDF จริงทุกไฟล์</li><li><b>Auto</b>: PDF หลักฐานสำคัญ (งบ, MD&amp;A, One Report, Oppday slides, ไม่เกิน 40 MB) คัดลอก · PDF ใหญ่หรือความเห็น (ESG, โบรกเกอร์, factsheet) เป็นไฟล์ชี้ <code>&lt;ชื่อ&gt;.pdf.link.md</code> (ที่อยู่เดิม + ขนาด + sha256)</li><li><b>Link</b>: เป็นไฟล์ชี้ทั้งหมด</li></ul></li><li><b>แผน</b> <code>logs\plan_&lt;T&gt;.csv</code> (ทุกไฟล์: สถานะ ชื่อใหม่ โฟลเดอร์) · <b>สรุป</b> <code>logs\migrate_runs\summary_*.csv</code> หนึ่งแถวต่อหุ้น</li><li><b>ไฟล์ที่ตัดสินไม่ได้</b> (ไม่มีวันที่ / งวดที่แน่นอน) ไปที่ <code>D:\data_lake\etc\_migration\needs_decision_thstock.csv</code> ไม่คัดลอก</li><li><b>ที่มา</b> <code>D:\data_lake\etc\_migration\mapping*.csv</code> (ไฟล์เดิม → ไฟล์ใหม่)</li></ul>
+<h2>ทำเสร็จแล้วดูได้อย่างไร</h2>
+<ul><li>แท็บแสดงตารางสรุป (new = ไฟล์ที่จะคัดลอกใน dry run / ที่คัดลอกแล้วใน apply) และ log</li><li>เปิด <code>logs\plan_&lt;T&gt;.csv</code> ดูทีละไฟล์ก่อน Apply</li><li>หลัง Apply: <code>&lt;T&gt;\MANIFEST.md</code> และการ์ด Readiness / แท็บ fetch_sync</li></ul>
+<h2>วิธีรัน</h2>
+<p><b>บนแดชบอร์ด</b>: <b>Stocks</b> Single / Multiple / Not migrated yet → <b>Mode</b> Dry run → Start dry run → อ่านผล →<br>เปลี่ยนเป็น <b>Apply</b> → เปิด <b>I reviewed the dry run</b> → Start apply (Apply ต้องมี dry run ก่อนเสมอ)</p>
+<p><b>บนบรรทัดคำสั่ง</b></p>
+<pre><code>python -X utf8 scripts\migrate_thstock.py CPAXT                    # dry run: เขียนแค่ logs\plan_CPAXT.csv
+python -X utf8 scripts\migrate_thstock.py CPAXT --apply            # คัดลอก + ไฟล์ชี้ + index
+python -X utf8 scripts\migrate_thstock.py TASCO,PHG --pdf copy --apply</code></pre>
+<h2>วิธีป้องกันการโหลดซ้ำ (how to prevent duplication load)</h2>
+<ul><li>ไฟล์ที่ไบต์ตรงกับไฟล์ในคลังแล้ว (sha256 ใน <code>data\registry.db</code>) ไม่คัดลอกซ้ำ</li><li>คลังเป็นแบบคัดลอกอย่างเดียว ไม่เขียนทับ ไม่ลบ ชื่อชนแต่เนื้อหาต่างได้ <code>_v2</code></li><li>Dry run ก่อนเสมอ และ Apply ต้องยืนยันว่าอ่านแผนแล้ว</li><li>แท็บแสดงรายการหุ้นที่ยังไม่เคย migrate (Not migrated yet) เพื่อไม่ทำซ้ำหุ้นที่ทำไปแล้ว</li></ul>
+<h2>ข้อควรรู้</h2>
+<ul><li>ใช้ครั้งเดียวต่อหุ้นตอนย้ายระบบ งานประจำวันใช้ fetch_set / fetch_update / fetch_sync แทน</li><li>ไฟล์ใน <code>needs_decision_thstock.csv</code> ต้องตัดสินเอง (ใส่วันที่ / งวดใน <code>config\date_overrides.csv</code> แล้วรันใหม่)</li></ul></article></main></body></html>
