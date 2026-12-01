@@ -223,14 +223,27 @@ HTECH_HS8 = ["84717020", "82075000", "82077000", "82078000", "82079000"]
 HTECH_HS6 = ["847170", "820750", "820770", "820780", "820790"]
 HTECH_PARTNERS = {"0": "World", "842": "USA", "608": "Philippines", "704": "Vietnam", "702": "Singapore", "458": "Malaysia"}
 TH_COUNTRY_TO_PARTNER = {"สหรัฐอเมริกา": "842", "ฟิลิปปินส์": "608", "เวียดนาม": "704", "สิงคโปร์": "702", "มาเลเซีย": "458"}
+# TOG (owner 2026-12-01): spectacle lens exports. MOC 8-digit 90015000 (plastic) + 90014000 (glass); partners = TOG's
+# own sales regions (USA/Canada, Europe incl. Poland, Australia/NZ, Asia/ME). Thai names as MOC returns them.
+TOG_PARTNERS = {"0": "World", "842": "USA", "124": "Canada", "616": "Poland", "276": "Germany", "826": "United Kingdom",
+                "251": "France", "380": "Italy", "528": "Netherlands", "36": "Australia", "554": "New Zealand",
+                "458": "Malaysia", "702": "Singapore", "392": "Japan", "156": "China", "784": "UAE"}
+TOG_TH_COUNTRY = {"สหรัฐอเมริกา": "842", "แคนาดา": "124", "โปแลนด์": "616", "เยอรมนี": "276", "สหราชอาณาจักร": "826",
+                  "ฝรั่งเศส": "251", "อิตาลี": "380", "เนเธอร์แลนด์": "528", "ออสเตรเลีย": "36", "นิวซีแลนด์": "554",
+                  "มาเลเซีย": "458", "สิงคโปร์": "702", "ญี่ปุ่น": "392", "จีน": "156", "สหรัฐอาหรับเอมิเรตส์": "784"}
+SERIES = {
+    "htech": {"hs8": HTECH_HS8, "hs6": HTECH_HS6, "partners": HTECH_PARTNERS, "th_country": TH_COUNTRY_TO_PARTNER},
+    "tog": {"hs8": ["90015000", "90014000"], "hs6": ["900150", "900140"], "partners": TOG_PARTNERS, "th_country": TOG_TH_COUNTRY},
+}
 LEADING_COLS = ["month", "hs_code", "hs_level", "flow", "partner_code", "value_usd", "value_thb",
                 "quantity", "qty_unit", "source", "source_url", "fetched_at"]
 MOC_DELAY, COMTRADE_DELAY = 0.8, 1.5
 
 
-def fetch_moc_hs8(codes=HTECH_HS8, now=None):
+def fetch_moc_hs8(codes=HTECH_HS8, now=None, th_country=None):
     """MOC 8-digit exports in baht. MOC has no USD option, so value_usd stays empty (never guessed)."""
     now = now or datetime.now().isoformat(timespec="seconds")
+    th_country = th_country or TH_COUNTRY_TO_PARTNER
     sess = requests.Session()
     sess.headers["User-Agent"] = UA
     page = sess.get(MOC_EXPORT_PAGE, timeout=25)
@@ -274,7 +287,7 @@ def fetch_moc_hs8(codes=HTECH_HS8, now=None):
                 if rec.get("RowType") == "S":
                     partner = "0"
                 else:
-                    partner = TH_COUNTRY_TO_PARTNER.get(str(rec.get("CountryName") or "").strip())
+                    partner = th_country.get(str(rec.get("CountryName") or "").strip())
                     if not partner:
                         continue
                 for k in (0, 1):
@@ -290,13 +303,14 @@ def fetch_moc_hs8(codes=HTECH_HS8, now=None):
     return _dedupe(rows), failed
 
 
-def fetch_comtrade_hs6(months, codes=HTECH_HS6, now=None):
+def fetch_comtrade_hs6(months, codes=HTECH_HS6, now=None, partners=None):
     """UN Comtrade preview, 6-digit, one month per call. 429 / 5xx / timeout -> retry with backoff."""
     now = now or datetime.now().isoformat(timespec="seconds")
+    partners = partners or HTECH_PARTNERS
     rows, failed = [], []
     for ym in months:
         params = {"reporterCode": REPORTER, "period": ym.replace("-", ""), "cmdCode": ",".join(codes),
-                  "flowCode": "X", "partnerCode": ",".join(HTECH_PARTNERS)}
+                  "flowCode": "X", "partnerCode": ",".join(partners)}
         data, url, err = None, COMTRADE_API, None
         for attempt in range(4):
             try:
@@ -326,7 +340,7 @@ def fetch_comtrade_hs6(months, codes=HTECH_HS6, now=None):
             if rec.get("partner2Code") not in (0, None):
                 continue
             partner, hs = str(rec.get("partnerCode") or ""), str(rec.get("cmdCode") or "")
-            if partner not in HTECH_PARTNERS or hs not in codes or rec.get("primaryValue") is None:
+            if partner not in partners or hs not in codes or rec.get("primaryValue") is None:
                 continue
             rows.append({"month": ym, "hs_code": hs, "hs_level": 6, "flow": "EXPORT", "partner_code": partner,
                          "value_usd": float(rec["primaryValue"]), "value_thb": None,
@@ -378,24 +392,25 @@ def comtrade_months(n=24):
     return sorted(out)
 
 
-def run_htech(ticker="HTECH", dry_run=False, comtrade=True, months=None):
+def run_htech(ticker="HTECH", dry_run=False, comtrade=True, months=None, series="htech"):
+    cfg = SERIES[series]
     now = datetime.now().isoformat(timespec="seconds")
     failed = []
     try:
-        moc_rows, f1 = fetch_moc_hs8(now=now)
+        moc_rows, f1 = fetch_moc_hs8(cfg["hs8"], now=now, th_country=cfg["th_country"])
         failed += f1
     except Exception as e:
         moc_rows = []
         failed.append(f"MOC session: {e}")
     ct_rows = []
     if comtrade:
-        ct_rows, f2 = fetch_comtrade_hs6(months or comtrade_months(), now=now)
+        ct_rows, f2 = fetch_comtrade_hs6(months or comtrade_months(), cfg["hs6"], now=now, partners=cfg["partners"])
         failed += f2
     rows = moc_rows + ct_rows
     written, skipped = write_leading_csvs(ticker, rows, dry_run=dry_run)
     status = "SUCCESS" if rows and not failed else ("PARTIAL" if rows else "FAILED")
     if not dry_run:
-        audit(ticker, f"fetch_thai_customs --series htech: MOC {len(moc_rows)} rows, Comtrade {len(ct_rows)} rows; "
+        audit(ticker, f"fetch_thai_customs --series {series}: MOC {len(moc_rows)} rows, Comtrade {len(ct_rows)} rows; "
                       f"wrote {[p.name for p in written]}; skipped(existing) {[p.name for p in skipped]}; "
                       f"failed {failed}", files=len(written), status=status)
     pref = "[DRY] " if dry_run else ""
@@ -415,8 +430,8 @@ if __name__ == "__main__":
     parser.add_argument("--dry-run", action="store_true", help="Preview without writing")
     parser.add_argument("--apply", action="store_true", help="Fetch and write data")
     parser.add_argument("--months", nargs="+", help="Specific months (YYYY-MM format)")
-    parser.add_argument("--series", choices=["paper", "htech"], default="paper",
-                        help="htech = HDD + HS 8207 leading series -> <TICKER>/references/leading/")
+    parser.add_argument("--series", choices=["paper", "htech", "tog"], default="paper",
+                        help="htech = HDD + HS 8207; tog = spectacle lenses 9001.50/9001.40 -> <TICKER>/references/leading/")
     parser.add_argument("--no-comtrade", action="store_true", help="htech: MOC only (skip Comtrade fallback)")
 
     args = parser.parse_args()
@@ -426,7 +441,8 @@ if __name__ == "__main__":
     if not args.apply and not args.dry_run:
         args.dry_run = True  # Default to dry-run
 
-    if args.series == "htech":
-        run_htech(args.ticker, dry_run=args.dry_run or not args.apply, comtrade=not args.no_comtrade, months=args.months)
+    if args.series in SERIES:
+        run_htech(args.ticker, dry_run=args.dry_run or not args.apply, comtrade=not args.no_comtrade,
+                  months=args.months, series=args.series)
     else:
         run(args.ticker, dry_run=args.dry_run or not args.apply, months=args.months)
