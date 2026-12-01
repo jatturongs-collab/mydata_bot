@@ -17,3 +17,7 @@ Inherits root rules: `D:\.AI\AGENTS.md`.
 - Every action appends one line to `logs\activity_audit.jsonl` (timestamp, actor, host, target, action, files, status).
 - Paths come only from `config\config.json` (pathlib). Run python with `-X utf8`.
 - Queue order (PENDING-3): blacklist skip -> holdlist -> watchlist.
+
+## Retired paths - stop and ask (owner 1 Dec 2569)
+- Applies to every agent (Claude, AGY/Antigravity, Codex, Gemini). `C:\ai\`, `C:/ai/`, `/mnt/c/ai/`, `/home/jattu/` are retired. Before reading, writing, or putting into code any of these paths: STOP, tell the owner the file + line + path and what you meant to do, and wait for the owner's yes. Never fall back to them silently.
+- Use `D:\data_lake\` instead (factsheets: `D:\data_lake\TH\<TICKER>\references\<date>_FACTSHEET_*`); paths from `D:\.AI\mydata_bot\config\config.json`. Scan: `python -X utf8 D:\.AI\mydata_bot\scripts\check_legacy_paths.py`.
