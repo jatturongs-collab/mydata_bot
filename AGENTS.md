@@ -11,6 +11,8 @@ Inherits root rules: `D:\.AI\AGENTS.md`.
 - No ANTHROPIC_API_KEY or paid services without asking.
 - Fetch politely: delays, honest User-Agent, no bot evasion.
 - Routing: FS/MDA/One-Report/factsheet -> `filings\`; Oppday -> `transcripts\`; broker/news/ThaiVI -> `references\` (broker PDFs as real copies, by `fetch_broker.py`); sector papers -> `D:\data_lake\etc\sectors\<Sector>\`.
+- Outside data series (owner 1 Dec 2569): used by >= 2 stocks -> `etc\sectors\<Sector>\`; used by 1 stock -> `<TICKER>\references\leading\`; unsure -> ask the owner. When a second stock needs it, move it to the sector folder (no duplicate copies).
+- Ticker folders: `filings\` (Tier 1), `transcripts\` (Tier 3 management), `references\` (opinion), `references\leading\` (Tier 3 outside data series, TYPE `LEADING`, e.g. `2026-10-31_LEADING_customs-hs84717020.csv` by `fetch_thai_customs.py --series htech`; never packed for NotebookLM), `_nlm_staged\`.
 - All file names come from one function `make_name()` in `scripts\naming.py`.
 - Every action appends one line to `logs\activity_audit.jsonl` (timestamp, actor, host, target, action, files, status).
 - Paths come only from `config\config.json` (pathlib). Run python with `-X utf8`.

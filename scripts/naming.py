@@ -29,7 +29,11 @@ TYPES = {"FS", "MDA", "One-Report", "Oppday", "AGM", "PR", "NEWS", "BROKER", "TH
          "MOC",
          # added 2026-11-28: OIE = Office of Industrial Economics e-Statistic (i.index.oie.go.th) -> etc/sectors/<Sector>/moc/
          # (kept next to the MOC trade files). Date = last data month end; slug = what + TSIC/ISIC + years.
-         "OIE"}
+         "OIE",
+         # added 2026-12-01 (owner): LEADING = outside leading-indicator data series used by ONE stock
+         # -> <TICKER>/references/leading/ (Tier 3). Date = last data month end; slug = source + series,
+         # e.g. customs-hs84717020. Series used by >= 2 stocks go to etc/sectors/<Sector>/ instead.
+         "LEADING"}
 FS_SUBTYPES = {"statements", "notes", "auditor-report",
                "proforma-statements", "proforma-notes", "proforma-auditor-report"}   # merger pro forma sets (e.g. CPAXT 2024-09-30)
 # optional subtypes for other types: annual report family = One-Report (Thai, English, ESG); was "56-1" until 2026-11-14;
@@ -51,6 +55,7 @@ ROUTE = {  # TYPE -> folder inside data_lake/<MKT>/<TICKER>/
     # CV moved transcripts/cv -> references/cv 2026-11-20 (owner: company visit is not packed for NotebookLM)
     "CV": "references/cv", "GURU": "references/guru",
     "MYSELF": "references/myself", "THAIVI-deepdive": "references/thaivi_deepdive",
+    "LEADING": "references/leading",
 }
 # INTERVIEW / VIDEO where COMPANY MANAGEMENT speaks belong in transcripts\ (management claims):
 # the intake script passes folder_for(type, management=True).
@@ -114,4 +119,6 @@ if __name__ == "__main__":
     assert make_name("2026-09-30", "CIPA", None, "dsc", ext="pdf") == "2026-09-30_CIPA_dsc.pdf"
     assert make_name("2026-10-31", "MOC", slug="export-hs4707-back5y", ext="csv") == "2026-10-31_MOC_export-hs4707-back5y.csv"
     assert make_name("2026-09-30", "OIE", slug="isic-1701-1702-monthly-2021-2026", ext="csv") == "2026-09-30_OIE_isic-1701-1702-monthly-2021-2026.csv"
+    assert make_name("2026-10-31", "LEADING", slug="customs-hs84717020", ext="csv") == "2026-10-31_LEADING_customs-hs84717020.csv"
+    assert folder_for("LEADING") == "references/leading"
     print("naming.py self-test OK")
