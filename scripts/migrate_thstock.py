@@ -512,8 +512,9 @@ def plan(t):
     elif tv.is_file():
         items.append(Item(tv, "references", naming.make_name(mtime_date(tv), "THAIVI", slug="digest", ext=".txt"), False,
                           "ThaiVI combined digest (date = file date); the 100 page files are not migrated"))
-    fsd = st / "factsheet"
-    for f in sorted(fsd.glob("*")) if fsd.is_dir() else []:
+    # Thstock layout set/factsheet/; fetch_set staging writes md/factsheets/ (was missed: TRT 2026-12-02 had none)
+    fsds = [d for d in (st / "factsheet", root / "md" / "factsheets") if d.is_dir()]
+    for f in sorted(f for d in fsds for f in d.glob("*")):
         n = f.name.lower()
         if n.startswith("factsheet_jitta"):
             slug = "jitta" + ("-data" if f.suffix == ".json" else "")
@@ -547,6 +548,12 @@ def sha_and_len(p):
     except OSError:          # WSL reads of a Drive file that is not fully synced raise Errno 61 instead of returning short
         return "", -1        # nread != size -> status TRUNCATED, the file is skipped, the rest continues
     return h.hexdigest(), n
+
+
+def _registered_here(sha, t):
+    """Registry says this content was copied before AND that lake file still exists. A registry row whose file is
+    gone (lake folder deleted for a fresh start, TRT 2026-12-02) must not block the copy: 133 filings were skipped."""
+    return registry.find_live(f"file:{sha}|{t}") is not None
 
 
 def decide(items, t, strategy):
@@ -589,7 +596,7 @@ def decide(items, t, strategy):
             else:
                 it.status = "NEW"
                 run_sha.setdefault(it.sha, it.dst.name)
-        elif it.mode == "copy" and (it.sha in lake_sha or registry.find(f"file:{it.sha}|{t}")):
+        elif it.mode == "copy" and (it.sha in lake_sha or _registered_here(it.sha, t)):
             it.status = "DUPLICATE"
         elif it.mode == "copy" and it.sha in run_sha:
             it.status = "DUPLICATE"

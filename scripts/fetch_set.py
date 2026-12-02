@@ -3182,8 +3182,9 @@ def process_single_stock(sym: str, target_dir: str, args) -> bool:
             print(f"⚠️ ดึง Jitta Factsheet ล้มเหลว: {e}", flush=True)
 
     if not args.factsheets_only:
+        sec_fs = None
         if not args.skip_fs:
-            run_financial_statements(sym, base_dir, periods=args.fs_periods, period=period, since=since)
+            sec_fs = run_financial_statements(sym, base_dir, periods=args.fs_periods, period=period, since=since)
 
         captured_news = None
         if not args.skip_mda:
@@ -3191,7 +3192,13 @@ def process_single_stock(sym: str, target_dir: str, args) -> bool:
                                                       period=period, lang=args.mda_lang)
 
         if not args.skip_fs2:
-            run_fs2(sym, base_dir, quarters=args.fs2_quarters, headless=not args.headful, captured_news=captured_news, period=period)
+            q2 = args.fs2_quarters
+            # SEC iDisc gave nothing (403 / skip_sec_idisc): SET news is the only FS history -> take as many quarters
+            # as we wanted from SEC, not just the newest 2 (TRT 2026-12-02 got only Q2-Q3 2569)
+            if sec_fs is not None and not sec_fs and not period and not since and q2 < args.fs_periods:
+                q2 = args.fs_periods
+                print(f"  ℹ️ ไม่ได้งบจาก SEC iDisc -> ดึง FS2 จากข่าว SET {q2} ไตรมาสแทน {args.fs2_quarters}", flush=True)
+            run_fs2(sym, base_dir, quarters=q2, headless=not args.headful, captured_news=captured_news, period=period)
 
         if not args.skip_fs3:
             run_fs3(sym, base_dir, years=args.fs3_years, headless=not args.headful, captured_news=captured_news, period=period)

@@ -51,6 +51,21 @@ def find(source_key=None, sha=None):
     return None
 
 
+def find_live(source_key=None, sha=None):
+    """find(), but only while the registered file still exists. A lake folder deleted for a fresh start leaves its
+    rows behind; they must not mark the item as 'already there' (TRT 2026-12-02: filings and AGM papers skipped)."""
+    c = _c()
+    rows = []
+    if source_key:
+        rows += c.execute("SELECT source_key, path FROM items WHERE source_key=?", (source_key,)).fetchall()
+    if sha:
+        rows += c.execute("SELECT source_key, path FROM items WHERE sha256=?", (sha,)).fetchall()
+    for r in rows:
+        if r[1] and Path(r[1]).is_file():
+            return r
+    return None
+
+
 def register(source_key, path, kind, ticker, sha=None):
     c = _c()
     c.execute("INSERT OR IGNORE INTO items VALUES(?,?,?,?,?,?)",

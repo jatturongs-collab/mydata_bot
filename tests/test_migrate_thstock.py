@@ -101,3 +101,16 @@ def test_jump_plus_named_like_oppday(tmp_path):
     (jp / "jump_X_Plan_Year_2026-2028_TH.pdf").write_bytes(b"%PDF x")
     assert isinstance(mt.jump_item(jp / "jump_X_Plan_Year_2026-2028_TH.pdf"), str)     # no date -> needs decision
     assert mt.JUMP_DOC.search("RJH0_JUMP+_Plan_Year_2026-2028_TH")                     # never a broker paper
+
+
+def test_registry_row_counts_only_while_its_lake_file_exists(tmp_path, monkeypatch):
+    """TRT 2026-12-02: lake folder deleted, registry kept its rows -> filings / AGM papers skipped as duplicates."""
+    monkeypatch.setattr(mt.registry, "DB", tmp_path / "registry.db")
+    kept = tmp_path / "kept.txt"
+    kept.write_text("x", encoding="utf-8")
+    mt.registry.register("file:aaa|TRT", kept, "filing", "TRT", sha="aaa")
+    mt.registry.register("file:bbb|TRT", tmp_path / "gone.txt", "filing", "TRT", sha="bbb")
+    assert mt._registered_here("aaa", "TRT") is True
+    assert mt._registered_here("bbb", "TRT") is False      # file gone: copy it again
+    assert mt._registered_here("ccc", "TRT") is False
+    assert mt.registry.find_live(sha="bbb") is None and mt.registry.find(sha="bbb")   # old find() still sees the row

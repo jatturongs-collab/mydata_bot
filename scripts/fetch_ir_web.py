@@ -465,8 +465,8 @@ def dry_run(t, urls, threads=4, actor="CLI_MANUAL"):
             elif it["sha"] in in_lake:
                 row["status"], row["note"] = "DUP_LAKE", f"same bytes as {in_lake[it['sha']]}"
                 rc.duplicate()
-            elif registry.find(sha=it["sha"]):
-                row["status"], row["note"] = "DUP_LAKE", f"registry: {registry.find(sha=it['sha'])[1]}"
+            elif hit := registry.find_live(sha=it["sha"]):
+                row["status"], row["note"] = "DUP_LAKE", f"registry: {hit[1]}"
                 rc.duplicate()
             elif it["sha"] in run:
                 row["status"], row["note"] = "DUP_RUN", f"same bytes as {run[it['sha']]}"

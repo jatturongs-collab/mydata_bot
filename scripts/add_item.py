@@ -258,7 +258,7 @@ def main():
             if not tdir.is_dir() and not a.create_folder:
                 r.fail(f"{t}: folder {tdir} does not exist (use --create-folder if the ticker is right)")
                 continue
-            hit = registry.find(f"{key}|{t}")
+            hit = registry.find_live(f"{key}|{t}")
             if hit:
                 print(f"DUPLICATE {t}: already added as {hit[1]}")
                 r.duplicate()
