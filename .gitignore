@@ -3,3 +3,7 @@ logs/
 data/
 _nlm_staged/
 __pycache__/
+
+# local only (owner 2026-12-02)
+_session_exports/
+*.bak

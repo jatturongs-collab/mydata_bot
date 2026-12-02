@@ -120,6 +120,9 @@ rebuilds `md\mda`, combined files and index. Add `--ocr` for scanned PDFs (needs
 
 ## 5. Staging and the lake
 
+> After a run, the console line `data_lake naming (copy): <T>  items=N new=M` says how many files reached the lake.
+> New stock / Update stock and what went wrong with TRT: [doc/new_stock_GUIDE.md](../doc/new_stock_GUIDE.md).
+
 1. Raw files land in `D:\.AI\mydata_bot\data\staging\<TICKER>\` (or `$THSTOCK`, or `--out`).
 2. Unless `--no-lake`, new files are copied to `D:\data_lake\TH\<TICKER>\{filings,transcripts,references}` with names
    like `YYYY-MM-DD_<TYPE>_<PERIOD>[_subtype][_vN].<ext>`, each copy verified by SHA-256.

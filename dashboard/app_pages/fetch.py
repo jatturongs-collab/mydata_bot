@@ -6,6 +6,7 @@ import fetch_update_ui
 import fetch_web_ui
 import ir_web_ui
 import migration_ui
+import nlm_ui
 import ocr_ui
 import readiness_ui
 import tisco_ui
@@ -46,12 +47,23 @@ with tab_set:
             import shlex
             import time
             from datetime import date
+            from pathlib import Path
 
             import fetch_set as fs
-            from common import read_list
+            from common import read_list, ticker_dir
             from fetch_thaivi import blacklist
 
             st.subheader("SET filings · fetch_set")
+
+            # Show workflow status (staged vs lake)
+            st.info("""
+            **2-Phase Workflow:**
+            1️⃣ **Fetch** → Downloads & stages data to `D:\\.AI\\mydata_bot\\data\\staging\\<TICKER>\\`
+            2️⃣ **Copy to lake** → Copies NEW files to `D:\\data_lake\\TH\\<TICKER>\\` (happens automatically)
+            3️⃣ **NLM Sync** → Update NotebookLM with new data via NLM_Update tool
+
+            After fetch completes, check readiness to see what's staged vs in lake.
+            """)
             st.write("Statements (SEC FS, FS2, FS3), MD&A, One Report, Oppday slides + transcripts, JUMP+ and factsheets "
                      "into the lake. Runs in the background; one run at a time. The lake is copy-only: existing lake files "
                      "are never replaced.")
@@ -236,6 +248,8 @@ with tab_broker:
                     st.code(out[-20000:], language="text")
                 if not dry and picked:
                     st.session_state["broker_ready"] = list(picked)
+                    # Auto-trigger readiness check after fetch
+                    st.info("✅ Fetch complete! Check **Readiness** below to verify data in lake.")
             if st.session_state.get("broker_ready"):
                 @st.fragment
                 def broker_readiness():
@@ -339,12 +353,16 @@ with tab_new:
     with st.container(border=True):
         import new_stock as ns
 
-        st.subheader("New stock")
-        st.write("One run for a stock the lake does not have yet: fetch_set (full history) → ThaiVI → broker papers "
-                 "(backfill, consensus, pack, export) → rebuild index → NotebookLM → readiness. A failed step does not "
-                 "stop the next ones. Runs in the background; one run at a time.")
+        st.subheader("New stock / Update stock")
+        st.write("One run for a stock: fetch_set (full history) → ThaiVI → broker papers (backfill, consensus, pack, export) → "
+                 "rebuild index → NotebookLM → readiness. A failed step does not stop the next ones. Runs in the background; one run at a time.")
+
         with st.container(horizontal=True, vertical_alignment="bottom"):
+            ns_mode = st.segmented_control("Mode", ["New stock", "Update stock"], default="New stock", key="ns_mode",
+                                          help="New = lake does not have this stock yet. Update = stock exists; fetch new data (copy-only).")
             ns_t = st.text_input("Ticker", placeholder="BH", key="ns_ticker").strip().upper()
+
+        with st.container(horizontal=True, vertical_alignment="bottom"):
             ns_list = st.segmented_control("Add to list", ["Watchlist", "Holdlist", "None"], default="Watchlist",
                                            key="ns_list")
             ns_nlm = st.segmented_control("NotebookLM", ["Off", "Ask", "Auto"], default="Ask", key="ns_nlm",
@@ -357,15 +375,26 @@ with tab_new:
             elif _unknown([ns_t]):
                 st.warning(f"{ns_t} is not in all-list-TH.txt. Check the spelling.", icon=":material/help:")
             elif du.ticker_dir_exists(ns_t):
-                st.info(f"{ns_t} already has a lake folder: this run fetches its full history again "
-                        "(the lake is copy-only, so nothing is replaced).", icon=":material/info:")
-        ns_args = [ns_t, "--list", (ns_list or "None").lower(), "--nlm", (ns_nlm or "Ask").lower(),
+                if ns_mode == "New stock":
+                    st.warning(f"{ns_t} already has a lake folder. Switch to 'Update stock' mode to fetch new data.",
+                              icon=":material/warning:")
+                else:
+                    st.info(f"{ns_t} update: fetches new data (copy-only, nothing replaced).", icon=":material/info:")
+            elif ns_mode == "Update stock":
+                st.warning(f"{ns_t} not in lake yet. Switch to 'New stock' mode.", icon=":material/warning:")
+
+        ns_mode_arg = "new" if ns_mode == "New stock" else "update"
+        ns_args = [ns_t, "--mode", ns_mode_arg, "--list", (ns_list or "None").lower(), "--nlm", (ns_nlm or "Ask").lower(),
                    "--actor", "MANUAL_DASHBOARD"]
         st.code("python -X utf8 scripts\\new_stock.py " + " ".join(ns_args), language="bash")
         ns_pid = ns.running_pid()
+        # Validate mode vs folder existence
+        folder_exists = du.ticker_dir_exists(ns_t) if ns_t else False
+        ns_mode_ok = (ns_mode == "New stock" and not folder_exists) or (ns_mode == "Update stock" and folder_exists)
+
         with st.container(horizontal=True):
-            ns_start = st.button("Start new stock", type="primary", icon=":material/rocket_launch:", key="ns_start",
-                                 disabled=bool(ns_pid) or not ns_t)
+            ns_start = st.button(f"Start {ns_mode.lower()}", type="primary", icon=":material/rocket_launch:",
+                                key="ns_start", disabled=bool(ns_pid) or not ns_t or not ns_mode_ok)
             ns_stop = st.button("Stop after current step", icon=":material/stop_circle:", key="ns_stop",
                                 disabled=not ns_pid)
         if ns_start:
@@ -386,7 +415,7 @@ with tab_new:
             pid = ns.running_pid()
             log = du.newest_log("new_stock")
             if not log:
-                st.caption("No new-stock run yet.")
+                st.caption("No new stock / update stock run yet.")
                 return
             p = du.new_stock_progress(log)
             icons = {"OK": "✅", "FAILED": "❌", "BUSY": "⏳ busy", "SKIPPED": "➖", "RUNNING": "🔄"}
@@ -396,7 +425,7 @@ with tab_new:
                 st.metric("Steps done", f"{sum(s[2] != 'RUNNING' for s in p['steps'])} / {p['total']}", border=True)
             if p["steps"]:
                 st.dataframe([{"step": n, "name": name, "status": f"{icons.get(s, '')} {s}"} for n, name, s in p["steps"]],
-                             hide_index=True, alt="Steps of the new-stock run and their status")
+                             hide_index=True, alt="Steps of the stock run and their status")
             if not pid and p["end"]:
                 (st.success if p["end"].startswith("[done]") and "FAILED" not in p["end"] and "BUSY" not in p["end"]
                  else st.warning)(p["end"])
@@ -408,13 +437,17 @@ with tab_new:
         new_stock_panel()
 
 with tab_tools:
-    tool_mig, tool_irw, tool_web, tool_ocr = st.tabs([":material/drive_file_move: Migration Raw",
-                                                      ":material/language: Fetch_IR_web", ":material/public: Fetch_Web",
-                                                      ":material/document_scanner: OCR"], key="tools_tab")
+    tool_mig, tool_irw, tool_nlm, tool_web, tool_ocr = st.tabs([":material/drive_file_move: Migration Raw",
+                                                                 ":material/language: Fetch_IR_web",
+                                                                 ":material/cloud_upload: NLM_Update",
+                                                                 ":material/public: Fetch_Web",
+                                                                 ":material/document_scanner: OCR"], key="tools_tab")
     with tool_mig:
         migration_ui.render()      # scripts/migrate_thstock.py
     with tool_irw:
         ir_web_ui.render()         # scripts/fetch_ir_web.py
+    with tool_nlm:
+        nlm_ui.render()            # scripts/nlm_update.py
     with tool_web:
         fetch_web_ui.render()      # scripts/fetch_web.py
     with tool_ocr:
