@@ -28,6 +28,7 @@ FOLDERS = ("filings", "transcripts", "references")
 _NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})_(FS|MDA|One-Report|Oppday)_(Q[1-4]-\d{4}|FY-\d{4}|\d{4})")
 _DEADLINE = {1: (5, 15), 2: (8, 14), 3: (11, 14)}    # Q4 / annual: 1 March of the next year
 GREEN, YELLOW, RED, GREY = "🟢", "🟡", "🔴", "⚪"
+WAIT = "🔵"   # NotebookLM: new data waits for the owner's Update NotebookLM (daily_run runs --nlm off) - not an error
 
 
 # ---------------------------------------------------------------- periods
@@ -217,11 +218,11 @@ def notebook_id(T):
 def check_nlm(tdir, T):
     man, unstaged, wanted = unstaged_files(tdir, T)
     if man is None:
-        pack = _row("nlm_pack", YELLOW if wanted else GREY,
+        pack = _row("nlm_pack", WAIT if wanted else GREY,
                     f"not packed yet ({wanted} filings / transcripts would be staged)" if wanted else "nothing to pack",
                     "nlm_update" if wanted else None)
     elif unstaged:
-        pack = _row("nlm_pack", YELLOW, f"{len(unstaged)} new lake file(s) not staged, e.g. {unstaged[0]}", "nlm_update")
+        pack = _row("nlm_pack", WAIT, f"{len(unstaged)} new lake file(s) not staged, e.g. {unstaged[0]}", "nlm_update")
     else:
         pack = _row("nlm_pack", GREEN, f"{len(man['sources'])} staged sources cover all {wanted} files", None)
 
@@ -246,7 +247,7 @@ def check_nlm(tdir, T):
         # fix stays nlm_update: after the owner acts in NotebookLM, re-running it re-checks and clears this note
         book = _row("nlm_book", YELLOW, text, "nlm_update")
     elif not nid:
-        book = _row("nlm_book", GREY if man is None else YELLOW,
+        book = _row("nlm_book", GREY if man is None else WAIT,
                     "no notebook yet (nlm_update will create one)" if man else "no notebook yet",
                     "nlm_update" if man else None)
     else:
@@ -256,7 +257,7 @@ def check_nlm(tdir, T):
         errs = status.get("errors") or []
         when = status.get("finished", "")[:16].replace("T", " ")
         if not_up:
-            book = _row("nlm_book", YELLOW, f"{len(not_up)} staged source(s) not in the notebook, e.g. {not_up[0]}", "nlm_update")
+            book = _row("nlm_book", WAIT, f"{len(not_up)} staged source(s) not in the notebook, e.g. {not_up[0]}", "nlm_update")
         elif errs:
             book = _row("nlm_book", RED, f"last sync {when} had {len(errs) if isinstance(errs, list) else errs} error(s)",
                         "nlm_update")
@@ -282,7 +283,7 @@ def check(T, market="TH", today=None):
 
 
 def worst(lights):
-    for l in (RED, YELLOW, GREEN):
+    for l in (RED, YELLOW, WAIT, GREEN):
         if l in lights:
             return l
     return GREY

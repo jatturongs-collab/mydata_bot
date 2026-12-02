@@ -7,7 +7,8 @@ year STARTS (owner choice 2026-11-26). This matches the One Report number and SE
   TMW (March year end): Apr 2568 - Mar 2569 = FY-2568 · quarter to 30 Jun 2569 = Q1-2569 · to 31 Dec 2569 = Q3-2569
   December year end   : Jan - Dec 2568 = FY-2568 · quarter to 31 Mar 2568 = Q1-2568   (unchanged)
 SET names the ANNUAL statements by the year the fiscal year ENDS ("งบการเงิน ประจำปี 2569" = to 31 Mar 2569):
-see set_annual_to_token().
+see set_annual_to_token(). SET's QUARTER labels differ per stock (TMW: start year; BTSGIF, TFFIF: end year):
+column set_quarter_label in the csv, see set_quarter_to_token() / set_label().
 """
 import calendar, csv
 from datetime import date, timedelta
@@ -15,6 +16,7 @@ from pathlib import Path
 
 _CSV = Path(__file__).resolve().parents[1] / "config" / "fiscal_year_end.csv"
 _CACHE = None
+_LABEL = {}      # ticker -> "start" | "end": how SET numbers its quarters (set_quarter_label column)
 
 
 def fy_end_month(ticker=None):
@@ -27,6 +29,7 @@ def fy_end_month(ticker=None):
                     t, m = (r.get("ticker") or "").strip().upper(), (r.get("fy_end_month") or "").strip()
                     if t and m.isdigit() and 1 <= int(m) <= 12:
                         _CACHE[t] = int(m)
+                        _LABEL[t] = (r.get("set_quarter_label") or "start").strip().lower()
     return _CACHE.get((ticker or "").upper(), 12)
 
 
@@ -61,6 +64,30 @@ def token_to_set_annual(y_start, ticker=None):
     return int(y_start) if fy_end_month(ticker) == 12 else int(y_start) + 1
 
 
+def _quarter_offset(ticker=None):
+    """SET quarter label year - start year: 0 (start, default) or 1 (end; non-December stocks only)."""
+    fy_end_month(ticker)
+    return 1 if fy_end_month(ticker) != 12 and _LABEL.get((ticker or "").upper()) == "end" else 0
+
+
+def set_quarter_to_token(q, y_label, ticker=None):
+    """SET quarter folder label (Q2, 2569) -> 'Q2-<start year>'. BTSGIF/TFFIF label by the FY-end year (owner csv)."""
+    return f"Q{int(str(q).lstrip('Qq'))}-{int(y_label) - _quarter_offset(ticker)}"
+
+
+def token_to_set_quarter(y_start, ticker=None):
+    """Start-year number of a quarter token -> SET's quarter label year (inverse of set_quarter_to_token)."""
+    return int(y_start) + _quarter_offset(ticker)
+
+
+def set_label(per, ticker=None):
+    """'Q2-2569' / 'FY-2568' -> SET's '2569Q2' / '2569Q4' (for --period and logs)."""
+    tag, y = per.split("-")
+    if tag == "FY":
+        return f"{token_to_set_annual(y, ticker)}Q4"
+    return f"{token_to_set_quarter(y, ticker)}{tag}"
+
+
 def recent_period_ends(today, ticker=None, n=6):
     """The last n period ends on or before today, newest first -> [(token, end date)]."""
     m0 = fy_end_month(ticker) % 12
@@ -92,4 +119,10 @@ if __name__ == "__main__":
     assert set_annual_to_token(2569, "TMW") == "FY-2568" and set_annual_to_token(2568, "X") == "FY-2568"
     assert recent_period_ends(date(2026, 11, 26), "TMW", 2) == [("Q2-2569", date(2026, 9, 30)), ("Q1-2569", date(2026, 6, 30))]
     assert deadline("Q1-2569", "X") == date(2026, 5, 15) and deadline("FY-2568", "X") == date(2026, 3, 1)
+    _LABEL.update({"TMW": "start", "B": "end"}); _CACHE["B"] = 3; _CACHE["F"] = 9; _LABEL["F"] = "end"
+    assert set_quarter_to_token("Q1", 2569, "TMW") == "Q1-2569" and set_quarter_to_token("Q2", 2569, "B") == "Q2-2568"
+    assert period_end(set_quarter_to_token("Q2", 2569, "B"), "B") == date(2025, 9, 30)      # BTSGIF header 30 Sep 2568
+    assert period_end(set_quarter_to_token("Q1", 2569, "F"), "F") == date(2025, 12, 31)     # TFFIF header 31 Dec 2568
+    assert set_label("Q2-2569", "B") == "2570Q2" and set_label("Q2-2569", "TMW") == "2569Q2"
+    assert set_label("FY-2568", "F") == "2569Q4" and set_label("Q3-2569", "X") == "2569Q3"
     print("fiscal.py self-test OK")

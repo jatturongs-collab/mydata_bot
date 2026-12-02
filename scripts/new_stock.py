@@ -1,8 +1,12 @@
-r"""new_stock.py - bring a stock into the lake in one go: filings, ThaiVI, broker papers, index, NotebookLM, readiness.
+r"""new_stock.py - bring a stock into the lake (new or update) in one go: filings, ThaiVI, broker papers, index, NotebookLM, readiness.
 
-    python -X utf8 scripts\new_stock.py BH --list watchlist --nlm ask
-    python -X utf8 scripts\new_stock.py BH --list none --nlm auto
+    python -X utf8 scripts\new_stock.py BH --mode new --list watchlist --nlm ask
+    python -X utf8 scripts\new_stock.py TRT --mode update --nlm auto
     python -X utf8 scripts\new_stock.py --stop          # stop after the current step
+
+Modes:
+  new      stock does not exist in lake yet (default)
+  update   stock already in lake; fetch new data (copy-only, never overwrites)
 
 Steps (each its own script; a failed step does not stop the next ones):
   1 fetch_set T (full history, --nlm off)   2 fetch_thaivi T   3 fetch_broker --step backfill consensus pack export
@@ -64,7 +68,7 @@ def add_to_list(T, name):
 
 
 def run_step(script, *args):
-    """Run scripts/<script>, stream its output into ours. -> (status OK|FAILED|BUSY, rc)."""
+    """Run scripts/<script>, stream its output into ours. -> (status OK|WARNING|FAILED|BUSY, rc); rc 3 = WARNING."""
     p = subprocess.Popen([sys.executable, "-X", "utf8", str(HERE / script), *map(str, args)], cwd=HERE,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     tail = []
@@ -74,6 +78,8 @@ def run_step(script, *args):
     rc = p.wait()
     if rc and any(w in l for l in tail for w in BUSY_WORDS):
         return "BUSY", rc
+    if rc == 3:                                    # fetch_update: only warnings (SEC iDisc 403)
+        return "WARNING", rc
     return ("OK" if rc == 0 else "FAILED"), rc
 
 
@@ -96,6 +102,7 @@ def steps(T, nlm, actor):
 def main():
     ap = argparse.ArgumentParser(description="New stock: fetch_set + ThaiVI + broker + index + NotebookLM + readiness")
     ap.add_argument("ticker", nargs="?")
+    ap.add_argument("--mode", choices=["new", "update"], default="new", help="new = stock does not exist yet; update = stock exists, fetch new data")
     ap.add_argument("--list", choices=["watchlist", "holdlist", "none"], default="none")
     ap.add_argument("--nlm", choices=["off", "ask", "auto"], default="ask")
     ap.add_argument("--stop", action="store_true", help="ask a running new_stock to stop after its current step")
@@ -128,7 +135,7 @@ def main():
         return 1
     results = []
     try:
-        print(f"== new_stock {T} | list={a.list} | NotebookLM={a.nlm} | {datetime.now():%Y-%m-%d %H:%M}", flush=True)
+        print(f"== new_stock {T} | mode={a.mode} | list={a.list} | NotebookLM={a.nlm} | {datetime.now():%Y-%m-%d %H:%M}", flush=True)
         if a.list != "none":
             print(f"[list] {add_to_list(T, a.list)}", flush=True)
         plan = steps(T, a.nlm, a.actor)

@@ -67,7 +67,7 @@ NotebookLM รับเฉพาะ **filings + transcripts** (references ไม
 
 **ไม่ต้อง** อัปโหลด: บทวิเคราะห์โบรกเกอร์, ThaiVI, ข่าว, guru, CV, Myself, factsheet
 
-วิธีรู้ว่าต้องอัปโหลด: ไฟ `nlm_pack` / `nlm_book` เป็น 🟡 บนการ์ด Readiness หรือแถว NotebookLM ในแท็บ fetch_sync
+วิธีรู้ว่าต้องอัปโหลด: ไฟ `nlm_pack` / `nlm_book` เป็น 🔵 (รอคุณกดอัปเดต ไม่ใช่ error) บนการ์ด Readiness หรือแถว NotebookLM ในแท็บ fetch_sync
 วิธีอัปโหลด: ปุ่ม **Update NotebookLM** · หรือเลือก NotebookLM = **Auto / Upload** ตอนดึง ·
 หรือ `python -X utf8 scripts\nlm_update.py <T> --apply`
 

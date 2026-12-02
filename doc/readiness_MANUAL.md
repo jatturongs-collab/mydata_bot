@@ -49,6 +49,7 @@ python -X utf8 scripts\nlm_update.py VIH --apply    # stage + upload + verify
   - `python -X utf8 scripts\nlm_sync.py <T>` (dry run) shows these choices again at any time. After you act,
     **Update NotebookLM** on the card (or `nlm_update.py <T> --apply`) re-checks and clears the 🟡.
 - Needs `nlm` on PATH and `nlm login` done by you.
+- 🔵 on `nlm_pack` / `nlm_book` = new data waiting for your **Update NotebookLM** (the scheduled daily_run uses `--nlm off`). Not an error; 🟡 there means a choice is waiting for you, 🔴 a failed sync.
 
 ## 3. new_stock.py — a stock the lake does not have yet
 

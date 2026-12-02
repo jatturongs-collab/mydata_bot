@@ -1,5 +1,7 @@
-ticker,fy_end_month
+ticker,fy_end_month,set_quarter_label
 # fiscal year end month per stock; a stock not listed ends in December (12). Owner 2026-11-26.
-TMW,3
-BTSGIF,3
-TFFIF,9
+# set_quarter_label: how SET numbers this stock's QUARTER statements (FS2_Year<label>_Qn): start = year the fiscal
+# year starts (default), end = year it ends. Checked against statement headers 2026-12-02. Annual sets always use end.
+TMW,3,start
+BTSGIF,3,end
+TFFIF,9,end

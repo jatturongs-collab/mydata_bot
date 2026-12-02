@@ -50,6 +50,7 @@ Architecture:
 """
 
 import argparse
+import nowindow  # noqa: F401  (scheduled pythonw runs: child programs open no console window)
 from datetime import datetime, timedelta
 import json
 import os
@@ -79,6 +80,16 @@ DEFAULT_STOCK_ROOT = THSTOCK
 INDEX_FS = "https://market.sec.or.th/public/idisc/en/Viewmore/fs-full?searchSymbol={sym}"
 INDEX_561 = "https://market.sec.or.th/public/idisc/en/Viewmore/fs-r561?searchSymbol={sym}"
 SEC_DOWNLOAD = "https://market.sec.or.th/public/idisc/Download?FILEID={fid}"
+SEC403_TAG = "⚠️ [SEC 403]"   # warning marker: fetch_update counts it as WARNING, not an error
+
+
+def sec_idisc_skipped() -> bool:
+    """config.json "skip_sec_idisc": true turns SEC iDisc off (default false)."""
+    try:
+        cfg = json.loads((Path(__file__).resolve().parent.parent / "config" / "config.json").read_text(encoding="utf-8"))
+        return bool(cfg.get("skip_sec_idisc", False))
+    except Exception:
+        return False
 
 RESERVED_NAMES = {"COM7", "CON", "PRN", "AUX", "NUL"}
 
@@ -1018,6 +1029,9 @@ def run_financial_statements(symbol: str, base_dir: Path, periods: int = 20, per
     fs_dir = base_dir / "set" / "fs"
     tmp_dir = base_dir / "set" / "tmp"
 
+    if sec_idisc_skipped():
+        print(f"  ⏭️ skip_sec_idisc = true in config.json -> ข้าม SEC iDisc (ใช้งบ/MD&A จากข่าว SET)", flush=True)
+        return []
     pw_state = {}
 
     def sec_get(url, timeout=60):
@@ -1045,7 +1059,10 @@ def run_financial_statements(symbol: str, base_dir: Path, periods: int = 20, per
         try:
             html = sec_get(INDEX_FS.format(sym=symbol)).decode("utf-8", "ignore")
         except Exception as e:
-            print(f"  ❌ ดึงรายการงบจาก SEC iDisc ไม่ได้: {e}", flush=True)
+            if "403" in str(e):   # SEC bot detection: not retried (polite fetch); FS2 / MD&A from SET news carry on
+                print(f"  {SEC403_TAG} SEC iDisc ปฏิเสธ (HTTP 403) - ข้ามไป ใช้งบ/MD&A จากข่าว SET แทน: {e}", flush=True)
+            else:
+                print(f"  ❌ ดึงรายการงบจาก SEC iDisc ไม่ได้: {e}", flush=True)
             return []
         return _run_fs_downloads(symbol, base_dir, periods, period, html, sec_get, fs_dir, tmp_dir, since)
     finally:
@@ -1790,7 +1807,7 @@ def run_reports(symbol: str, base_dir: Path, headless: bool = True, annual_lang:
                 except Exception:
                     pass
 
-        if not all_downloads:
+        if not all_downloads and not sec_idisc_skipped():
             print("  🔍 กำลังค้นหาสำรองจาก SEC iDisc...", flush=True)
             try:
                 idisc_url = INDEX_561.format(sym=symbol)

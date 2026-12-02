@@ -296,8 +296,10 @@ def plan(t):
             m = re.search(r"Year(\d{4})_(Q[1-4]|Annual)", d.name)
             if not m:
                 continue
-            # SET labels: quarters by the year the quarter falls in, annual by the year the fiscal year ENDS
-            per = fiscal.set_annual_to_token(m.group(1), t) if m.group(2) == "Annual" else f"{m.group(2)}-{m.group(1)}"
+            # SET labels: annual by the year the fiscal year ENDS; quarters per stock (set_quarter_label in
+            # fiscal_year_end.csv: TMW start year, BTSGIF / TFFIF end year). The header-date check below stays the proof.
+            per = (fiscal.set_annual_to_token(m.group(1), t) if m.group(2) == "Annual"
+                   else fiscal.set_quarter_to_token(m.group(2), m.group(1), t))
             if per in twin_later and (d / "FINANCIAL_STATEMENTS.md").is_file():
                 twin_later.pop(per)
                 items.extend(fs_items(d, None, per, False, f"{sub} {d.name}", lk.get(per)))

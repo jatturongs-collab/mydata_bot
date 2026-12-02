@@ -51,7 +51,8 @@ for t in tick:
     table.append(s)
 if table:
     st.dataframe(pd.DataFrame(table), hide_index=True, alt="Per-stock freshness of filings, transcripts, references and news")
-    st.caption("raw / index / NotebookLM: 🟢 ready · 🟡 behind or to do · 🔴 problem · ⚪ not applicable. "
+    st.caption("raw / index / NotebookLM: 🟢 ready · 🟡 behind or to do · 🔵 waiting for your Update NotebookLM (not an error) · 🔴 problem · "
+               "⚪ not applicable. "
                "Details and fix buttons on the Readiness page.")
     missing = [s["ticker"] for s in table if not s["folder"] and s["tier"] != "-"]
     if missing:

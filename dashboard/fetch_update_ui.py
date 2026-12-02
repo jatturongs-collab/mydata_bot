@@ -85,7 +85,7 @@ def render():
         nlm = st.segmented_control(
             "After fetch finish: NotebookLM", ["Auto", "Ask"], default="Auto", key="fu_nlm",
             help="Auto = new files are packed as delta sources and uploaded to the stock's notebook (sources are "
-                 "added, never deleted). Ask = the readiness card below shows 🟡 nlm_pack; you press Update NotebookLM.")
+                 "added, never deleted). Ask = the readiness card below shows 🔵 nlm_pack (waiting for you); you press Update NotebookLM.")
 
         args = ([",".join(tickers)] if tickers else []) + ["--period", period, "--case", case or "1"] + \
             (["--parts", ",".join(parts)] if case == str(fu.FREE_CASE) and parts else []) + \

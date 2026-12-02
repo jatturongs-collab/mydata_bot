@@ -5,7 +5,7 @@ r"""daily_run.py - the scheduled fetch (owner 2026-11-21): Windows tasks run it 
 
 Queue = common.queue() (blacklist skip -> holdlist -> watchlist). Steps, one after another; a failed step never stops
 the next ones:
-  1 fetch_sync   <queue> --do auto --include oppday --nlm off   FS / MD&A / One Report / Oppday that the check says missing
+  1 fetch_sync   <queue> --do auto --include oppday --nlm off --no-index   FS / MD&A / One Report / Oppday that the check says missing
   2 set_news     incremental SET announcements
   3 fetch_thaivi --queue
   4 fetch_broker --step email consensus pack export --no-gmail   (replaces the old 12:30 task; Tisco stays manual)
@@ -40,7 +40,7 @@ def steps(queue, actor):
     a = ["--actor", actor]
     out = []
     if queue:
-        out.append(("fetch_sync", "fetch_sync.py", [",".join(queue), "--do", "auto", "--include", "oppday", "--nlm", "off", *a]))
+        out.append(("fetch_sync", "fetch_sync.py", [",".join(queue), "--do", "auto", "--include", "oppday", "--nlm", "off", "--no-index", *a]))
     out.append(("set_news", "set_news.py", a))
     out.append(("fetch_thaivi", "fetch_thaivi.py", ["--queue", *a]))
     # email = KS papers from Outlook (--no-gmail until GMAIL_* are in .env); replaced the 12:30 task "MyData fetch_broker"
@@ -86,14 +86,16 @@ def run(actor="CLI_MANUAL", runner=None, notify=True):
                                  "seconds": round((datetime.now() - t0).total_seconds())})
     finally:
         res["end"] = datetime.now().isoformat(timespec="seconds")
-        bad = [s["step"] for s in res["steps"] if s["status"] != "OK"]
-        res["status"] = "OK" if not bad else "PARTIAL " + ", ".join(bad)
+        bad = [s["step"] for s in res["steps"] if s["status"] not in ("OK", "WARNING")]
+        warn = [s["step"] for s in res["steps"] if s["status"] == "WARNING"]   # SEC iDisc 403 only
+        res["status"] = ("PARTIAL " + ", ".join(bad) if bad else
+                         "WARNING (SEC 403) " + ", ".join(warn) if warn else "OK")
         new = new_since(start)
         res["new"] = new
         LAST.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
         LOCK.unlink(missing_ok=True)
         common.audit("daily_run", "DAILY_RUN", sum(int(x.rsplit(" ", 1)[-1]) for x in new.split(", ") if x) if new else 0,
-                     "SUCCESS" if not bad else f"PARTIAL {len(bad)} failed", actor=actor)
+                     f"PARTIAL {len(bad)} failed" if bad else "WARNING SEC403" if warn else "SUCCESS", actor=actor)
         print(f"\ndaily_run {res['status']}; new: {new or 'nothing'}")
         if notify and not os.environ.get("MYDATA_NO_NOTIFY"):
             common.telegram(f"MyData {start[11:16]} run {res['status']}\nnew: {new or 'nothing'}")
@@ -136,7 +138,7 @@ def main():
         f = open(d / f"{datetime.now():%Y%m%d_%H%M}.log", "w", encoding="utf-8", buffering=1)
         sys.stdout = sys.stderr = f
     res = run(actor=a.actor)
-    sys.exit(0 if res and res["status"] == "OK" else 1)
+    sys.exit(0 if res and (res["status"] == "OK" or res["status"].startswith("WARNING")) else 1)
 
 
 if __name__ == "__main__":

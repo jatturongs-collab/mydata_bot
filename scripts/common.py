@@ -2,6 +2,7 @@
 Paths come ONLY from config/config.json. Secrets come ONLY from .env and are never printed.
 """
 import json, os, socket
+import nowindow  # noqa: F401  (scheduled pythonw runs: child programs open no console window)
 from datetime import datetime
 from pathlib import Path
 

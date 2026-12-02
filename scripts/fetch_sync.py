@@ -138,12 +138,12 @@ def default_choice(rows):
 
 # ---------------------------------------------------------------- plan + run
 def expected_period(today=None, ticker=None):
-    """fetch_set --period. SET labels a non-December ANNUAL set by the year the fiscal year ends."""
+    """fetch_set --period in SET's labels: annual by the FY-end year; quarters per set_quarter_label (fiscal.py)."""
     y, q = R.expected_quarter(today, ticker)
-    return f"{fiscal.token_to_set_annual(y, ticker) if q == 4 else y}Q{q}"
+    return fiscal.set_label(f"{'FY' if q == 4 else f'Q{q}'}-{y}", ticker)
 
 
-def steps(T, chosen, nlm, actor, today=None):
+def steps(T, chosen, nlm, actor, today=None, index=True):
     """[(name, script or None, args)] for one stock."""
     a = ["--actor", actor]
     out = []
@@ -157,7 +157,8 @@ def steps(T, chosen, nlm, actor, today=None):
         out.append(("fetch_broker", "fetch_broker.py", ["--step", "consensus", "pack", "export", "--ticker", T, *a]))
     if "news" in chosen:
         out.append(("set_news", "set_news.py", ["--symbol", T]))
-    out.append(("rebuild_index", "rebuild_index.py", [T]))
+    if index:                     # daily_run passes --no-index and rebuilds the whole lake once at the end
+        out.append(("rebuild_index", "rebuild_index.py", [T]))
     if nlm == "upload":
         out.append(("notebooklm", "nlm_update.py", [T, "--apply", *a]))
     elif nlm == "preview":
@@ -201,7 +202,7 @@ def release_lock():
         pass
 
 
-def run_one(T, chosen, nlm, actor):
+def run_one(T, chosen, nlm, actor, index=True):
     """Run the plan for one stock. Returns ('done' | 'stopped', [(step, status)])."""
     rows = status(T)
     bad = errors(rows)
@@ -210,7 +211,9 @@ def run_one(T, chosen, nlm, actor):
     for r in bad:
         print(f"[error] required {r['label']}: {r['text']}", flush=True)
     print(f"[fetch] {', '.join(sorted(chosen)) or 'nothing'}", flush=True)
-    plan = steps(T, chosen, nlm, actor)
+    y, q = R.expected_quarter(None, T)
+    print(f"[period] {'FY' if q == 4 else f'Q{q}'}-{y} (SET {expected_period(None, T)})", flush=True)
+    plan = steps(T, chosen, nlm, actor, index=index)
     results = []
     for i, (name, script, args) in enumerate(plan, start=1):
         if STOP_FILE.exists():
@@ -224,6 +227,13 @@ def run_one(T, chosen, nlm, actor):
     left = errors(status(T))
     for r in left:
         print(f"[error] still missing after the run: {r['label']}: {r['text']}", flush=True)
+    # SEC 403 WARNING is fine when SET news gave the FS / MD&A; still missing after the run -> a real failure
+    if any(s == "WARNING" for _, s in results) and any(r["key"] in ("fs", "mda") for r in left):
+        results = [(n, "FAILED" if s == "WARNING" else s) for n, s in results]
+        print("[error] SEC iDisc 403 and FS / MD&A still missing -> FAILED", flush=True)
+    for n, s in results:
+        if s == "WARNING":
+            print(f"[warning] {n}: SEC iDisc 403 (FS2 / MD&A from SET news OK)", flush=True)
     failed = [n for n, s in results if s in ("FAILED", "BUSY")]
     common.audit(T, "fetch_sync", files=0, actor=actor,
                  status="SUCCESS" if not failed and not left else
@@ -264,6 +274,7 @@ def main(argv=None):
                     help="with --do auto: optional items auto may fetch (default oppday,thaivi,broker)")
     ap.add_argument("--nlm", choices=NLM_MODES, help="NotebookLM after the fetch (default: upload when not green)")
     ap.add_argument("--stop", action="store_true", help="stop a running fetch_sync after its current step")
+    ap.add_argument("--no-index", action="store_true", help="skip the per-stock rebuild_index (daily_run rebuilds once at the end)")
     ap.add_argument("--actor", default="CLI_MANUAL")
     a = ap.parse_args(argv)
 
@@ -307,15 +318,18 @@ def main(argv=None):
                       if wanted is None else set(wanted))
             nlm_green = all(r["light"] == GREEN for r in rows if r["key"] == "nlm")
             nlm = a.nlm or ("off" if nlm_green and not (chosen - {"nlm"}) else "upload")
-            how, res = run_one(T, chosen - {"nlm"}, nlm, a.actor)
+            how, res = run_one(T, chosen - {"nlm"}, nlm, a.actor, index=not a.no_index)
             summary.append(f"{T} " + ("STOPPED" if how == "stopped" else
-                                      ("WARNING" if any(s in ("FAILED", "BUSY") for _, s in res) else "OK")))
+                                      ("WARNING" if any(s in ("FAILED", "BUSY") for _, s in res) else
+                                       "OK (SEC 403)" if any(s == "WARNING" for _, s in res) else "OK")))
             if how == "stopped":
                 break
     finally:
         release_lock()
     print("\n[done] fetch_sync: " + " · ".join(summary), flush=True)
-    return 0 if all(s.endswith("OK") for s in summary) else 1
+    if any(s.endswith("STOPPED") or s.endswith("WARNING") or s.endswith("REFUSED") for s in summary):
+        return 1
+    return 3 if any(s.endswith("(SEC 403)") for s in summary) else 0
 
 
 if __name__ == "__main__":

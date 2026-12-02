@@ -631,7 +631,7 @@ example click "6" mean fetch_set only "Annual_report/One_Report"
 
 After fetch finish: NotebookLM:
 Auto<Default> = ดึงเสร็จแล้ว pack แบบ delta และอัปขึ้น notebook ให้เลย
-Ask  = ดึงเสร็จแล้วการ์ด readiness ด้านล่างจะขึ้น 🟡 nlm_pack ให้คุณกด Update NotebookLM เอง
+Ask  = ดึงเสร็จแล้วการ์ด readiness ด้านล่างจะขึ้น 🔵 nlm_pack (รออัปเดต NLM ไม่ใช่ error) ให้คุณกด Update NotebookLM เอง
 
 after select above 
 กด Start fetch_update
@@ -743,3 +743,32 @@ put small note
 Flash or highlight word "Skip"
 
 
+
+
+
+===============================================
+create Alert tab similar with "News status" icon with 2 bell.
+monitor
+TLWORLDBOND-UH-X NAV price 
+current NAV =10.1281 on 19-NOV-2026
+give me input threadhold.
+Default is 10.0543
+when it equal or less than threadhold.
+change the bell collor and send the sound for every 10 min. for 6 hours if there not acknowledgement click.
+
+
+you can get TLWORLDBOND-UH-X NAV price 
+From url
+https://www.finnomena.com/fund/TLWORLDBOND-UH-X
+
+monitor USD to THB too.
+USD to THB 
+give me input threadhold.
+Default is 33.73
+when it equal or less than threadhold.
+change the bell collor and send the sound for every 10 min. for 6 hours if there not acknowledgement click.
+
+url=https://www.tradingview.com/symbols/USDTHB/?timeframe=1M . 
+
+
+monitor

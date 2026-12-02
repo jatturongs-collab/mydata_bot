@@ -9,7 +9,7 @@ Cases (parts):  1 fs · 2 fs+oppday · 3 fs+oppday+report · 4 oppday · 5 oppda
   report = 56-1 / One Report
 Each stock runs fetch_set --period P with only the chosen steps (SET / Jitta factsheets and JUMP+ are skipped),
 publishes to the lake (copy-only) and does NotebookLM auto (delta upload) or ask (readiness shows what to do).
-Per stock: status SUCCESS | NO_NEW (nothing new published yet) | PARTIAL (some step printed an error) | FAILED |
+Per stock: status SUCCESS | NO_NEW (nothing new published yet) | WARNING (only SEC iDisc 403; exit 3) | PARTIAL (some step printed an error) | FAILED |
 REFUSED, the new lake files by TYPE, and the error lines. Summary: logs\fetch_update_runs\summary_<ts>.csv.
 One run at a time (data\fetch_update\run.lock); refuses to start while fetch_set is running.
 """
@@ -38,6 +38,8 @@ _PERIOD = re.compile(r"^(latest|25\d\d[Qq][1-4])$")
 # error lines in fetch_set output (it prints errors and carries on, so rc alone says little)
 _ERR = re.compile(r"^\s*(❌|Traceback|[A-Za-z]*Error\b)|ล้มเหลว|NotebookLM update did not finish|"
                   r"NotebookLM was not updated|NotebookLM update error")
+SEC403 = "[SEC 403]"   # fetch_set's SEC iDisc 403 marker: a WARNING, not an error
+RC_WARNING = 3         # exit code: only warnings (run_step reads it as WARNING, daily_run does not fail on it)
 BUSY_WORDS = ("[busy]", "Another fetch_set run is running", "already running")
 
 
@@ -96,12 +98,15 @@ def error_lines(lines):
     return [l.strip() for l in lines if _ERR.search(l)]
 
 
-def classify(rc, busy, new, errors):
-    """Status of one stock from the fetch_set result."""
+def classify(rc, busy, new, errors, sec403=False):
+    """Status of one stock from the fetch_set result. SEC iDisc 403 alone -> WARNING (SET news still gave FS2/MD&A;
+    fetch_sync's after-run check flags it if the FS is really missing)."""
     if busy or rc:
         return "FAILED"
     if errors:
         return "PARTIAL"
+    if sec403:
+        return "WARNING"
     return "SUCCESS" if new else "NO_NEW"
 
 
@@ -204,7 +209,10 @@ def update_one(T, period, case, parts, nlm, actor, log_name=""):
         errs = ["fetch_set is busy: another fetch_set run holds the lock"] + errs
     elif rc and not errs:
         errs = [f"fetch_set exited with rc={rc}: " + (lines[-1].strip() if lines else "(no output)")]
-    status = classify(rc, busy, new, errs)
+    sec403 = any(SEC403 in l for l in lines)
+    status = classify(rc, busy, new, errs, sec403)
+    if status == "WARNING":
+        errs = ["WARNING (SEC 403): SEC iDisc refused; FS2 / MD&A from SET news used"]
     types = by_type(new)
     row.update(status=status, new_files=len(new), new_by_type=" ".join(f"{k}:{v}" for k, v in sorted(types.items())),
                errors=" | ".join(errs), nlm_book=nlm_state(T))
@@ -275,12 +283,14 @@ def main(argv=None):
     finally:
         release_lock()
         write_summary(rows, summary)
-    bad = [r["ticker"] for r in rows if r["status"] not in ("SUCCESS", "NO_NEW")]
+    bad = [r["ticker"] for r in rows if r["status"] not in ("SUCCESS", "NO_NEW", "WARNING")]
+    warn = [r["ticker"] for r in rows if r["status"] == "WARNING"]
     print("\n### DONE " + " · ".join(f"{r['ticker']} {r['status']}" for r in rows), flush=True)
     print(f"summary: {summary}", flush=True)
     common.audit(",".join(tickers)[:200], "fetch_update_run", files=sum(int(r.get("new_files") or 0) for r in rows),
-                 status="SUCCESS" if not bad else f"WARNING {','.join(bad)}", actor=a.actor)
-    return 1 if bad else 0
+                 status=f"WARNING {','.join(bad)}" if bad else f"WARNING SEC403 {','.join(warn)}" if warn else "SUCCESS",
+                 actor=a.actor)
+    return 1 if bad else RC_WARNING if warn else 0
 
 
 if __name__ == "__main__":
